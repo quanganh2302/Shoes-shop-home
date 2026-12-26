@@ -77,6 +77,7 @@ export async function getShopProducts(query: ProductQuery = {}): Promise<ShopPro
       price,
       finalPrice: discount ? discounted(price, discount) : price,
       discount,
+      promotion: discount ? { name: row.Promotion!.name, endsAt: row.Promotion!.endDate.toISOString() } : null,
       category: { name: row.category.name, slug: row.category.slug },
       gender: row.category.genderName,
       brand: row.Brand.name,

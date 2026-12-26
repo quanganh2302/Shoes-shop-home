@@ -92,6 +92,17 @@ export const useWishlist = create<WishlistState>()(
   )
 );
 
+/** Sản phẩm vừa xem, mới nhất trước. */
+export const useRecentlyViewed = create<{ ids: string[]; push: (id: string) => void }>()(
+  persist(
+    (set) => ({
+      ids: [],
+      push: (id) => set(({ ids }) => ({ ids: [id, ...ids.filter((x) => x !== id)].slice(0, 10) })),
+    }),
+    { name: "wonders-recent" }
+  )
+);
+
 /** false ở lần vẽ đầu, để HTML từ server khớp trước khi đọc localStorage. */
 export const useHydrated = () => {
   const [hydrated, setHydrated] = useState(false);

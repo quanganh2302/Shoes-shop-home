@@ -21,6 +21,8 @@ export interface ShopProduct {
   finalPrice: number;
   /** Phần trăm giảm, 0 nếu không có khuyến mãi đang chạy */
   discount: number;
+  /** Chương trình khuyến mãi đang chạy, null nếu không có */
+  promotion: { name: string; endsAt: string } | null;
   category: { name: string; slug: string };
   gender: string;
   brand: string;

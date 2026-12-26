@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import textStyle from "@/lib/styles";
 import { formatVnd } from "@/lib/format";
 import { FREE_SHIP_FROM, SHIPPING_FEE, ShopProduct } from "@/lib/shop-types";
-import { MAX_PER_LINE, useCart, useHydrated, useWishlist } from "@/store/cart";
+import { MAX_PER_LINE, useCart, useHydrated, useRecentlyViewed, useWishlist } from "@/store/cart";
 import ButtonSelectSize from "@/components/ui/button-change-size";
 import ButtonPickedColor from "@/components/ui/button-picked-color";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -45,6 +45,8 @@ const ProductDetail: React.FC<Props> = ({ product, children }) => {
   const quantity = Math.min(wanted, maxQuantity);
   const [error, setError] = useState(false);
   const sizeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => useRecentlyViewed.getState().push(product.id), [product.id]);
 
   // Màu này hết size đang chọn thì bỏ chọn luôn.
   useEffect(() => {

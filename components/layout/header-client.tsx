@@ -14,6 +14,8 @@ import SearchBox from "./search-box";
 
 interface Props {
   categories: { id: string; name: string; slug: string; genderName: string }[];
+  /** Mức giảm cao nhất đang chạy, 0 nếu không có */
+  topDiscount: number;
 }
 
 const NAV: { label: string; href: string; gender?: string }[] = [
@@ -31,7 +33,7 @@ const Badge = ({ count }: { count: number }) =>
     </span>
   ) : null;
 
-const HeaderClient = ({ categories }: Props) => {
+const HeaderClient = ({ categories, topDiscount }: Props) => {
   const pathname = usePathname();
   const hydrated = useHydrated();
   const lines = useCart((s) => s.lines);
@@ -68,7 +70,7 @@ const HeaderClient = ({ categories }: Props) => {
           scrolled && "-translate-y-10 shadow-navMobileCenter"
         )}
       >
-        <TopBar />
+        <TopBar topDiscount={topDiscount} />
         <div className="bg-background border-b border-borderLine">
           <div className="container h-[72px] flex items-center justify-center xl:justify-between gap-6">
             <Link href="/" className="font-logo text-4xl font-bold tracking-widest">Wonders</Link>

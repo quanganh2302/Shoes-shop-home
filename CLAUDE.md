@@ -7,6 +7,7 @@ Toàn bộ chữ hiển thị là **tiếng Việt**, tiền là **VNĐ**.
 - `app/(root)` + `components`, `store`: trang bán hàng (tông tím `primary`, font Montserrat = `font-futura`, logo = `font-logo`).
 - `app/(admin)` + `admin/`: quản trị, phong cách Kat, layout và Tailwind config riêng. Hai bên không import component của nhau.
 - `lib/shop.ts` đọc sản phẩm (server) · `lib/shop-types.ts` kiểu và nhãn dùng chung · `lib/orders.ts` đặt hàng, đổi trạng thái, tồn kho · `lib/auth.ts`, `lib/session.ts`, `middleware.ts` đăng nhập.
+- `lib/home.ts` số liệu trang chủ (bán chạy, khuyến mãi sắp hết hạn, danh mục): lấy từ database, không viết số cứng, không bịa đánh giá hay lượt mua.
 - `lib/demo-seed.ts` dữ liệu mẫu · `prisma/product-images.json` ảnh theo mẫu và màu.
 
 ## Quy tắc

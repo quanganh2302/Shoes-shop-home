@@ -41,9 +41,10 @@ const MODELS = [
   { code: "mini-jump", name: "Mini Jump", gender: "Trẻ em", style: "Sneaker", brand: "Wonders", price: 690000, sizes: KIDS, sale: "Cuối mùa", featured: true, collections: ["Bán chạy"], description: "Sneaker cổ cao hoạ tiết kẻ caro cho bé, vải mềm và mũi giày bọc cao su bền. Dây buộc bản to, dễ tập xỏ và thắt." },
   { code: "kiddo-flex", name: "Kiddo Flex", gender: "Trẻ em", style: "Sneaker", brand: "Velora", price: 790000, sizes: KIDS, sale: null, featured: false, collections: ["Hàng mới về"], description: "Giày quai ngang bằng vải mềm cho bé, dễ xỏ và dễ tháo. Đế phẳng chống trượt, hợp cho những ngày đi học và đi chơi." },
 ];
+// Một chương trình sắp hết để trang chủ có đồng hồ đếm ngược, một chương trình dài để shop luôn có hàng giảm giá
 const PROMOTIONS = [
-  { name: "Ưu đãi chạy bộ", description: "Giảm 20% giày chạy bộ", rate: 20 },
-  { name: "Cuối mùa", description: "Giảm 30% mẫu cuối mùa", rate: 30 },
+  { name: "Ưu đãi chạy bộ", description: "Giảm 20% giày chạy bộ", rate: 20, days: 365 },
+  { name: "Cuối mùa", description: "Giảm 30% mẫu cuối mùa", rate: 30, days: 10 },
 ];
 
 const CUSTOMERS = [
@@ -78,8 +79,8 @@ export async function seedDemo(prisma: PrismaClient) {
   const brands = BRANDS.map((name) => withId({ name }));
   const styles = STYLES.map((name) => withId({ name }));
   const collections = COLLECTIONS.map((name) => withId({ name }));
-  const promotions = PROMOTIONS.map(({ rate, ...p }) =>
-    withId({ ...p, discountRate: rate, startDate: new Date(now - 30 * DAY), endDate: new Date(now + 365 * DAY) })
+  const promotions = PROMOTIONS.map(({ rate, days, ...p }) =>
+    withId({ ...p, discountRate: rate, startDate: new Date(now - 30 * DAY), endDate: new Date(now + days * DAY) })
   );
   const categories = Array.from(new Set(MODELS.map((m) => `Giày ${m.style.toLowerCase()} ${m.gender}|${m.gender}`))).map((entry) => {
     const [name, genderName] = entry.split("|");

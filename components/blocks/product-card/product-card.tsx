@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Heart, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -9,18 +9,25 @@ import { assetUrl, formatVnd } from "@/lib/format";
 import { ShopProduct } from "@/lib/shop-types";
 import { useCart, useHydrated, useWishlist } from "@/store/cart";
 import ButtonSelectSize from "@/components/ui/button-change-size";
+import { ProductColors } from "./product-colors";
 import MyStyle from "./product-card.module.scss";
 
 interface Props {
   product: ShopProduct;
   className?: string;
-  /** Bỏ thanh thêm nhanh (dùng trong khung ghim) */
-  compact?: boolean;
+  /** Số đôi đã bán, chỉ hiện khi có */
+  sold?: number;
 }
 
 type Mode = "idle" | "sizes" | "added";
 
-const ProductCard: React.FC<Props> = ({ product, className, compact }) => {
+const ProductCard: React.FC<Props> = ({ product: initial, className, sold }) => {
+  const colors = useContext(ProductColors);
+  const [colorId, setColorId] = useState(initial.id);
+  const product = colors.get(colorId) ?? initial;
+  // Ảnh thứ hai chỉ tải khi rê chuột lần đầu
+  const [hovered, setHovered] = useState(false);
+  const secondImage = product.images.find((src) => src !== product.avatarURL);
   const [mode, setMode] = useState<Mode>("idle");
   const sizesRef = useRef<HTMLDivElement>(null);
   const add = useCart((s) => s.add);
@@ -45,16 +52,20 @@ const ProductCard: React.FC<Props> = ({ product, className, compact }) => {
   return (
     <div
       className={cn("relative flex w-full flex-col bg-background text-left shadow-cardShadow", MyStyle.card, className)}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
       onMouseLeave={() => mode === "sizes" && setMode("idle")}
       onKeyDown={(e) => e.key === "Escape" && setMode("idle")}
     >
-      <div className={cn("relative w-full overflow-hidden", compact ? "aspect-square" : "aspect-[3/4]")}>
+      <div className={"relative aspect-[3/4] w-full overflow-hidden"}>
         <img
           src={assetUrl(product.avatarURL)}
           alt={`${product.name} màu ${product.color.name}`}
           loading="lazy"
           className="h-full w-full object-cover object-center"
         />
+        {hovered && secondImage && (
+          <img key={secondImage} src={assetUrl(secondImage)} alt="" className={cn("absolute inset-0 h-full w-full object-cover", MyStyle.secondImage)} />
+        )}
 
         <div className="absolute left-2 top-2 flex flex-col items-start gap-1 text-xs font-semibold">
           {product.discount > 0 && (
@@ -73,7 +84,7 @@ const ProductCard: React.FC<Props> = ({ product, className, compact }) => {
           <Heart className={cn("h-5 w-5", saved && "fill-primary")} />
         </button>
 
-        {!compact && product.inStock && (
+        {product.inStock && (
           <div data-mode={mode} className={cn("absolute inset-x-2 bottom-2 z-10", MyStyle.quickAdd)}>
             {mode === "sizes" ? (
               <div className="rounded-md bg-background p-2 shadow-md">
@@ -124,12 +135,31 @@ const ProductCard: React.FC<Props> = ({ product, className, compact }) => {
             <span className={textStyle.sm}>{formatVnd(product.finalPrice)}</span>
           )}
         </div>
-        <div className="mt-1 flex items-center gap-1" aria-label={`Màu: ${product.variants.map((v) => v.colorName).join(", ")}`}>
-          {product.variants.slice(0, 3).map((v) => (
-            <span key={v.id} title={v.colorName} className="h-3 w-3 rounded-full border" style={{ backgroundColor: v.colorValue }} />
-          ))}
+        <div className="-ml-1.5 mt-1 flex items-center" role="group" aria-label="Màu sắc">
+          {product.variants.slice(0, 3).map((v) => {
+            const current = v.id === product.id;
+            const dot = (
+              <span
+                className={cn("block h-3.5 w-3.5 rounded-full border", current && "ring-1 ring-primary ring-offset-2")}
+                style={{ backgroundColor: v.colorValue }}
+              />
+            );
+            const shared = {
+              title: v.colorName,
+              "aria-label": `${product.name} màu ${v.colorName}`,
+              className: "relative z-10 p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full",
+            };
+            return colors.has(v.id) ? (
+              <button key={v.id} type="button" aria-pressed={current} onClick={() => { setColorId(v.id); setMode("idle"); }} {...shared}>
+                {dot}
+              </button>
+            ) : (
+              <Link key={v.id} href={v.href} {...shared}>{dot}</Link>
+            );
+          })}
           {product.variants.length > 3 && <span className="text-xs text-muted-foreground">+{product.variants.length - 3}</span>}
         </div>
+        {!!sold && <p className="mt-1 text-xs text-muted-foreground">Đã bán {sold} đôi</p>}
       </div>
     </div>
   );

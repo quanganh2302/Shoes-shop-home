@@ -1,3 +1,11 @@
+.secondImage {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.card:hover .secondImage {
+  opacity: 1;
+}
+
 .quickAdd {
   transition: opacity 0.3s;
 }

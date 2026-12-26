@@ -1,15 +1,19 @@
 import Link from "next/link";
 import styles from "@/app/main.module.scss";
+import Countdown from "@/components/blocks/countdown";
+import { ProductColorsProvider } from "@/components/blocks/product-card/product-colors";
+import ProductRow from "@/components/blocks/product-row";
+import SectionHeading from "@/components/blocks/section-heading";
 import Blog from "@/components/sections/blog";
-import Collection from "@/components/sections/collection";
 import Hero from "@/components/sections/hero";
-import NewArrival from "@/components/sections/new-arrivals";
-import PinSection from "@/components/sections/pin-section/pin-section";
+import ProductTabs from "@/components/sections/product-tabs";
+import RecentlyViewed from "@/components/sections/recently-viewed";
+import ShopIntro from "@/components/sections/shop-intro";
 import Trending from "@/components/sections/trending";
 import { Button } from "@/components/ui/button";
 import { assetUrl } from "@/lib/format";
+import { getHomeData } from "@/lib/home";
 import { pageMetadata } from "@/lib/seo";
-import { getShopProducts } from "@/lib/shop";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -19,35 +23,59 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
+const block = "mt-10 px-3 sm:mt-14 sm:px-8";
+
 const HomePage = async () => {
-  const products = await getShopProducts();
-  const featured = products.filter((p) => p.isFeatured);
+  const { products, bestSellers, deals, maxDiscount, categories } = await getHomeData();
 
   return (
-    <div>
-      <Hero />
-      <NewArrival products={products.slice(0, 8)} className={styles.layoutMargin} />
-      <Trending className={styles.layoutMargin} />
-      <div className="relative mt-12 lg:mt-16 mb-28 lg:mb-16">
-        <img
-          className="w-full min-h-[260px] object-cover"
-          src={assetUrl("/images/site/banner-running.webp")}
-          alt="Bộ sưu tập giày chạy bộ"
-        />
-        <Button
-          asChild
-          className={cn(
-            "absolute lg:bottom-8 lg:left-6 lg:translate-x-0 -bottom-16 left-1/2 -translate-x-1/2 h-11 px-10 uppercase font-futura font-semibold",
-            styles.hoverBtn1
-          )}
-        >
-          <Link href={`/tim-kiem?q=${encodeURIComponent("chạy bộ")}`}>Mua giày chạy bộ</Link>
-        </Button>
+    <ProductColorsProvider products={products}>
+      <h1 className="sr-only">Wonders - giày thể thao và sneaker</h1>
+      <Hero maxDiscount={maxDiscount} />
+      <ShopIntro categories={categories} />
+
+      {deals && (
+        <section className="mt-10 bg-primary-primary50 px-3 py-8 sm:mt-14 sm:px-8">
+          <SectionHeading title={deals.name ? `Đang giảm giá: ${deals.name}` : "Đang giảm giá"} href="/khuyen-mai">
+            <Countdown endsAt={deals.endsAt} />
+          </SectionHeading>
+          <ProductRow products={deals.products} />
+        </section>
+      )}
+
+      {bestSellers.length > 0 && (
+        <section className={block}>
+          <SectionHeading title="Bán chạy" href="/tat-ca" />
+          <ProductRow
+            products={bestSellers.map((b) => b.product)}
+            sold={Object.fromEntries(bestSellers.map((b) => [b.product.id, b.sold]))}
+          />
+        </section>
+      )}
+
+      <Trending className={block} />
+
+      {products.length > 0 && (
+        <section className={block}>
+          <ProductTabs products={products} />
+        </section>
+      )}
+
+      <div className="relative mt-10 h-[280px] overflow-hidden sm:mt-14 sm:h-[380px]">
+        <img className="h-full w-full object-cover" src={assetUrl("/images/site/gender-tre-em.webp")} alt="" loading="lazy" />
+        <div className="absolute inset-0 bg-gradient-to-l from-black/70 to-transparent" />
+        <div className="absolute inset-y-0 right-0 flex max-w-[520px] flex-col items-end justify-center px-6 text-right font-futura text-white sm:px-20">
+          <h2 className="text-3xl font-bold sm:text-4xl">Giày cho bé đi học, đi chơi</h2>
+          <p className="mt-2 sm:text-lg">Dễ xỏ, dễ tháo, đế chống trượt.</p>
+          <Button asChild className={cn("mt-5 h-11 px-8 uppercase font-semibold", styles.hoverBtn1)}>
+            <Link href="/tre-em">Mua giày trẻ em</Link>
+          </Button>
+        </div>
       </div>
-      <Collection className={styles.layoutMargin} />
-      <PinSection products={featured.length ? featured : products} className={styles.layoutMargin} />
+
+      <RecentlyViewed className={block} />
       <Blog className={cn("container", styles.layoutMargin)} />
-    </div>
+    </ProductColorsProvider>
   );
 };
 
