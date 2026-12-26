@@ -1,57 +1,24 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError } from "@/admin/lib/api-error";
+import { linkInput } from "@/admin/lib/link-input";
 
-export const PATCH = async (
-  req: Request,
-  { params }: { params: { productCollectionId: string } }
-) => {
+type Context = { params: { productCollectionId: string } };
+
+export const PATCH = async (req: Request, { params }: Context) => {
   try {
-    const body = await req.json();
-    const { productId, collectionId } = body;
-
-    if (!productId) {
-      return new NextResponse("Product id is required", { status: 401 });
-    }
-    if (!collectionId) {
-      return new NextResponse("Collection id is required", { status: 401 });
-    }
-    if (!params.productCollectionId) {
-      return new NextResponse("productCollection id is required", {
-        status: 400,
-      });
-    }
-    const res = await prismadb.productAndCollection.updateMany({
-      where: {
-        id: params.productCollectionId,
-      },
-      data: {
-        productId,
-        collectionId,
-      },
-    });
-    return NextResponse.json(res);
+    const data = await linkInput(await req.json(), params.productCollectionId);
+    if (data instanceof NextResponse) return data;
+    return NextResponse.json(await prismadb.productAndCollection.update({ where: { id: params.productCollectionId }, data }));
   } catch (error) {
-    console.log("[PRODUCT_COLLECTION_PATCH]", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[PRODUCT_COLLECTION_PATCH]", error);
   }
 };
 
-export const DELETE = async (
-  req: Request,
-  { params }: { params: { productCollectionId: string } }
-) => {
+export const DELETE = async (_req: Request, { params }: Context) => {
   try {
-    if (!params.productCollectionId) {
-      return new NextResponse("productCollection id is required", {
-        status: 401,
-      });
-    }
-    const res = await prismadb.productAndCollection.delete({
-      where: { id: params.productCollectionId },
-    });
-    return NextResponse.json(res);
+    return NextResponse.json(await prismadb.productAndCollection.delete({ where: { id: params.productCollectionId } }));
   } catch (error) {
-    console.log("PRODUCT_COLLECTION_DELETE", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[PRODUCT_COLLECTION_DELETE]", error);
   }
 };

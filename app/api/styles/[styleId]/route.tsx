@@ -1,48 +1,23 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail, text } from "@/admin/lib/api-error";
 
-export const PATCH = async (
-  req: Request,
-  { params }: { params: { styleId: string } }
-) => {
+type Context = { params: { styleId: string } };
+
+export const PATCH = async (req: Request, { params }: Context) => {
   try {
-    const body = await req.json();
-    const { name } = body;
-    if (!name) {
-      return new NextResponse("style name is required", { status: 400 });
-    }
-    if (!params.styleId) {
-      return new NextResponse("style id is required", { status: 400 });
-    }
-    const style = await prismadb.style.updateMany({
-      where: {
-        id: params.styleId,
-      },
-      data: {
-        name,
-      },
-    });
-    return NextResponse.json(style);
+    const name = text((await req.json()).name);
+    if (!name) return fail("Vui lòng nhập tên kiểu dáng");
+    return NextResponse.json(await prismadb.style.update({ where: { id: params.styleId }, data: { name } }));
   } catch (error) {
-    console.log("[STYLE_PATCH]", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[style PATCH]", error, { unique: "Tên kiểu dáng đã tồn tại" });
   }
 };
 
-export const DELETE = async (
-  req: Request,
-  { params }: { params: { styleId: string } }
-) => {
+export const DELETE = async (_req: Request, { params }: Context) => {
   try {
-    if (!params.styleId) {
-      return new NextResponse("style id is required", { status: 400 });
-    }
-    const style = await prismadb.style.delete({
-      where: { id: params.styleId },
-    });
-    return NextResponse.json(style);
+    return NextResponse.json(await prismadb.style.delete({ where: { id: params.styleId } }));
   } catch (error) {
-    console.log("STYLE_DELETE", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[style DELETE]", error, { inUse: "Không thể xoá: còn sản phẩm thuộc kiểu dáng này" });
   }
 };

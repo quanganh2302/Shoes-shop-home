@@ -1,30 +1,33 @@
 import prismadb from "@/lib/prismadb";
-import { ProductCollectionClient } from "./components/client";
-import { ProductCollectionColumn } from "./components/columns";
-import { format } from "date-fns";
-const ProductCollectionPage = async () => {
-  const ProductCollections = await prismadb.productAndCollection.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
+import { EntityList } from "@/admin/components/crud/entity-list";
+import { formatDate } from "@/admin/lib/format";
+
+export default async function ProductsCollectionsPage() {
+  const items = await prismadb.productAndCollection.findMany({
+    include: { Collection: true, Product: { include: { Color: true } } },
+    orderBy: { createdAt: "desc" },
   });
-  if (!ProductCollections) {
-    return null;
-  }
-
-  const formattedProductCollection: ProductCollectionColumn[] =
-    ProductCollections.map((item) => ({
-      id: item.id,
-      productId: item.productId,
-      createdAt: format(item.createdAt, "MMMM do, yyyy"),
-    }));
   return (
-    <div className="flex">
-      <div className="flex-1 space-x-4 p-8 pt-6">
-        <ProductCollectionClient data={formattedProductCollection} />
-      </div>
-    </div>
+    <EntityList
+      title="Sản phẩm trong bộ sưu tập"
+      description="Gắn sản phẩm vào các bộ sưu tập"
+      newHref="/dashboard/products-collections/new"
+      columns={[
+        { key: "product", label: "Sản phẩm" },
+        { key: "color", label: "Màu" },
+        { key: "collection", label: "Bộ sưu tập" },
+        { key: "createdAt", label: "Ngày thêm" },
+      ]}
+      rows={items.map((item) => ({
+        id: item.id,
+        name: `${item.Product.name} (${item.Product.Color.name}) trong ${item.Collection.name}`,
+        product: item.Product.name,
+        color: item.Product.Color.name,
+        collection: item.Collection.name,
+        createdAt: formatDate(item.createdAt),
+        editHref: `/dashboard/products-collections/${item.id}`,
+        apiPath: `/api/products-collections/${item.id}`,
+      }))}
+    />
   );
-};
-
-export default ProductCollectionPage;
+}

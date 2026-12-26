@@ -1,36 +1,15 @@
-import { cn } from "@/lib/utils";
-import styles from "@/app/main.module.scss";
-import textStyle from "@/lib/styles";
-interface RecentPostProps {
-  className?: string;
-  imageURL: string;
-  time: string;
-  content: string;
-}
+import Link from "next/link";
+import { BlogPost } from "@/features/blog-posts";
+import { assetUrl } from "@/lib/format";
 
-const RecentPost: React.FC<RecentPostProps> = ({
-  className,
-  imageURL,
-  time,
-  content,
-}) => {
-  return (
-    <div className={cn("w-full", className)}>
-      <div className="flex items-start justify-start gap-5">
-        <div className="w-4/12">
-          <img
-            src={imageURL}
-            alt=""
-            className="object-cover object-center sm:h-[100px] h-[60px] w-full"
-          />
-        </div>
-        <div className="8/12 flex flex-col justify-between items-start">
-          <p className="font-futura text-base text-gray uppercase">{time}</p>
-          <p className="font-futura text-base">{content}</p>
-        </div>
-      </div>
+const RecentPost = ({ post }: { post: BlogPost }) => (
+  <Link href={`/blogs/${post.slug}`} className="group flex items-start gap-4 w-full">
+    <img src={assetUrl(post.image)} alt={post.title} className="object-cover w-4/12 h-[80px] bg-primary-primary50" />
+    <div className="w-8/12">
+      <p className="font-futura text-sm text-gray">{post.date}</p>
+      <p className="font-futura text-base group-hover:text-primary">{post.title}</p>
     </div>
-  );
-};
+  </Link>
+);
 
 export default RecentPost;

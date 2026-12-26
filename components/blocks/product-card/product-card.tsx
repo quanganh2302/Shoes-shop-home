@@ -1,191 +1,134 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Heart, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useRouter, usePathname, useParams } from "next/navigation";
-import styles from "@/app/main.module.scss";
 import textStyle from "@/lib/styles";
-import { Heart } from "lucide-react";
+import { assetUrl, formatVnd } from "@/lib/format";
+import { ShopProduct } from "@/lib/shop-types";
+import { useCart, useHydrated, useWishlist } from "@/store/cart";
 import ButtonSelectSize from "@/components/ui/button-change-size";
 import MyStyle from "./product-card.module.scss";
-import { useEffect, useState } from "react";
-import { Category, Product, ProductItem, Promotion } from "@/types";
-import {
-  getACategory,
-  getAPromotion,
-  getProductSize,
-} from "@/actions/products/product-service";
 
 interface Props {
-  data: Product;
+  product: ShopProduct;
   className?: string;
-  wishlist?: false;
-  sizeBtn: number;
+  /** Bỏ thanh thêm nhanh (dùng trong khung ghim) */
+  compact?: boolean;
 }
 
-const ProductCard: React.FC<Props> = (props) =>
-  props.data ? <ProductCardContent {...props} /> : null;
+type Mode = "idle" | "sizes" | "added";
 
-const ProductCardContent: React.FC<Props> = ({
-  className,
-  data,
-  wishlist,
-  sizeBtn,
-}) => {
-  const [promotionData, setPromotionData] = useState<Promotion | null>(null);
-  const [productSize, setProductSize] = useState<string[]>([]);
-  const [category, setCategory] = useState<Category | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
-  useEffect(() => {
-    if (!data.promotionId) return;
-    const fetchPromotion = async () => {
-      const respond = await getAPromotion(data.promotionId, setLoading);
-      setPromotionData(respond);
-    };
-    fetchPromotion();
-  }, []);
+const ProductCard: React.FC<Props> = ({ product, className, compact }) => {
+  const [mode, setMode] = useState<Mode>("idle");
+  const sizesRef = useRef<HTMLDivElement>(null);
+  const add = useCart((s) => s.add);
+  const setOpen = useCart((s) => s.setOpen);
+  const toggle = useWishlist((s) => s.toggle);
+  const hydrated = useHydrated();
+  const saved = useWishlist((s) => s.ids.includes(product.id)) && hydrated;
 
   useEffect(() => {
-    const fetchProductSize = async () => {
-      const respond = await getProductSize(data.id, setLoading);
-      const sizeList = respond.map((item) => item.sizeValue);
+    if (mode === "sizes") sizesRef.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+    if (mode !== "added") return;
+    const timer = setTimeout(() => setMode("idle"), 1500);
+    return () => clearTimeout(timer);
+  }, [mode]);
 
-      setProductSize([...sizeList]);
-    };
-    fetchProductSize();
-  }, []);
-
-  const handleClick = async () => {
-    const res = await getACategory(data.categoryId, setLoading);
-    router.push(`/${res.name}/${data.id}`);
+  const pickSize = (size: string) => {
+    add(product, size);
+    setMode("added");
+    setOpen(true);
   };
-
-  useEffect(() => {}, []);
-
-  const handleClickChild = (e: any) => {
-    e.stopPropagation();
-  };
-
-  const [contentBtn, setContentBtn] = useState("quick add");
-  const handleClickBtn = (e: any) => {
-    e.stopPropagation();
-    if (contentBtn === "quick add") {
-      setContentBtn("select size");
-    } else if (contentBtn === "select size") {
-      setContentBtn("added");
-      setTimeout(() => {
-        setContentBtn("quick add");
-      }, 300);
-    }
-  };
-  const addToWishlist = () => {};
-
-  const router = useRouter();
 
   return (
     <div
-      className={cn(
-        "w-full h-[540px] shadow-cardShadow relative flex flex-col bg-background cursor-pointer",
-        className
-      )}
+      className={cn("relative flex w-full flex-col bg-background text-left shadow-cardShadow", MyStyle.card, className)}
+      onMouseLeave={() => mode === "sizes" && setMode("idle")}
+      onKeyDown={(e) => e.key === "Escape" && setMode("idle")}
     >
-      <div
-        onMouseLeave={() =>
-          setTimeout(() => {
-            setContentBtn("quick add");
-          }, 500)
-        }
-        onClick={handleClick}
-        style={{ backgroundImage: `url(${data.avatarURL})` }}
-        className={cn(
-          "w-full h-[90%] bg-center bg-cover bg-no-repeat relative flex items-end justify-center",
-          MyStyle.style
+      <div className={cn("relative w-full overflow-hidden", compact ? "aspect-square" : "aspect-[3/4]")}>
+        <img
+          src={assetUrl(product.avatarURL)}
+          alt={`${product.name} màu ${product.color.name}`}
+          loading="lazy"
+          className="h-full w-full object-cover object-center"
+        />
+
+        <div className="absolute left-2 top-2 flex flex-col items-start gap-1 text-xs font-semibold">
+          {product.discount > 0 && (
+            <span className="rounded bg-destructive px-2 py-1 text-destructive-foreground">-{product.discount}%</span>
+          )}
+          {!product.inStock && <span className="rounded bg-foreground px-2 py-1 text-background">Hết hàng</span>}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => toggle(product.id)}
+          aria-pressed={saved}
+          aria-label={saved ? `Bỏ ${product.name} khỏi yêu thích` : `Thêm ${product.name} vào yêu thích`}
+          className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-background/90 text-primary shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Heart className={cn("h-5 w-5", saved && "fill-primary")} />
+        </button>
+
+        {!compact && product.inStock && (
+          <div data-mode={mode} className={cn("absolute inset-x-2 bottom-2 z-10", MyStyle.quickAdd)}>
+            {mode === "sizes" ? (
+              <div className="rounded-md bg-background p-2 shadow-md">
+                <div className="mb-1.5 flex items-center justify-between">
+                  <span className={textStyle.sm}>Chọn size</span>
+                  <button type="button" onClick={() => setMode("idle")} aria-label="Đóng chọn size" className="p-1">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <ButtonSelectSize ref={sizesRef} sizes={product.sizes} onSelect={pickSize} />
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setMode("sizes")}
+                disabled={mode === "added"}
+                aria-label={mode === "added" ? undefined : `Thêm nhanh ${product.name} vào giỏ`}
+                className={cn(
+                  "h-11 w-full rounded-md bg-background/95 uppercase shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  textStyle.textButton
+                )}
+              >
+                {mode === "added" ? "Đã thêm" : "Thêm nhanh"}
+              </button>
+            )}
+          </div>
         )}
-      >
-        {/* Button Card  */}
-        <div
-          onClick={handleClickBtn}
+      </div>
+
+      <div className="w-full p-2">
+        {/* Liên kết phủ cả thẻ; các nút nằm trên nó nhờ z-10 */}
+        <Link
+          href={product.href}
           className={cn(
-            " uppercase mb-[8%] w-[96%] mx-auto rounded-md text-foreground",
-            MyStyle.contentBtn
+            textStyle.h4,
+            "line-clamp-2 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary"
           )}
         >
-          <div
-            className={cn(
-              "bg-white h-12 flex items-center justify-center uppercase rounded-md",
-              contentBtn === "quick add" ? "" : "hidden",
-              textStyle.textButton
-            )}
-          >
-            quick add
-          </div>
-          <ButtonSelectSize
-            sizeList={productSize}
-            rec={sizeBtn}
-            className={cn(
-              "",
-              contentBtn === "select size" ? "" : "hidden",
-              textStyle.textButton
-            )}
-          ></ButtonSelectSize>
-          <div
-            className={cn(
-              "bg-white h-12 flex items-center justify-center uppercase rounded-md",
-              contentBtn === "added" ? "" : "hidden",
-              textStyle.textButton
-            )}
-          >
-            added
-          </div>
+          {product.name}
+        </Link>
+        <div className="flex flex-wrap items-center gap-x-2">
+          {product.discount > 0 ? (
+            <>
+              <span className={cn(textStyle.sm, "font-semibold text-destructive")}>{formatVnd(product.finalPrice)}</span>
+              <span className={cn(textStyle.sm, "text-muted-foreground line-through")}>{formatVnd(product.price)}</span>
+            </>
+          ) : (
+            <span className={textStyle.sm}>{formatVnd(product.finalPrice)}</span>
+          )}
         </div>
-        {/* Button Card  */}
-        {/* Add to wishlist and promotion  */}
-        {sizeBtn && sizeBtn > 10 && (
-          <>
-            {!wishlist ? (
-              <p
-                onClick={handleClickChild}
-                className={cn(
-                  " capitalize absolute top-6 right-6",
-                  styles.body,
-                  MyStyle.addToWishlist
-                )}
-              >
-                add to wishlist
-              </p>
-            ) : (
-              <Heart className="absolute top-6 right-6 fill-primary" />
-            )}
-
-            {data.promotionId ? (
-              <p
-                className={cn(
-                  " text-destructive absolute top-6 left-6",
-                  styles.body
-                )}
-              >
-                {promotionData?.discountRate} %
-              </p>
-            ) : null}
-          </>
-        )}
-        {/* Add to wishlist  */}
-      </div>
-      <div className="w-full p-2">
-        <p onClick={handleClick} className={cn(textStyle.h4, "capitalize")}>
-          {data.name}
-        </p>
-        <div className="flex items-center gap-2">
-          <p
-            className={cn(
-              textStyle.sm,
-              promotionData ? "line-through text-muted-foreground" : undefined
-            )}
-          >
-            $ {data.price}
-          </p>
-          {promotionData ? (
-            <p className={cn(textStyle.sm, "text-destructive")}>
-              $ {(data.price * (100 - promotionData?.discountRate)) / 100}
-            </p>
-          ) : null}
+        <div className="mt-1 flex items-center gap-1" aria-label={`Màu: ${product.variants.map((v) => v.colorName).join(", ")}`}>
+          {product.variants.slice(0, 3).map((v) => (
+            <span key={v.id} title={v.colorName} className="h-3 w-3 rounded-full border" style={{ backgroundColor: v.colorValue }} />
+          ))}
+          {product.variants.length > 3 && <span className="text-xs text-muted-foreground">+{product.variants.length - 3}</span>}
         </div>
       </div>
     </div>

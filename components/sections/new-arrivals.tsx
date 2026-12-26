@@ -1,85 +1,41 @@
-import { useEffect, useState } from "react";
-import { Product } from "@/types";
-import TitleSection from "@/components/blocks/title-section";
-import ProductCard from "@/components/blocks/product-card/product-card";
+"use client";
+
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import styles from "@/app/main.module.scss";
 import textStyle from "@/lib/styles";
-
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-} from "@/components/ui/carousel";
-import { getProducts } from "@/actions/products/product-service";
-import Link from "next/link";
+import TitleSection from "@/components/blocks/title-section";
+import ProductCard from "@/components/blocks/product-card/product-card";
+import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
+import { ShopProduct } from "@/lib/shop-types";
 
 interface Props {
+  products: ShopProduct[];
   className?: string;
 }
 
-const NewArrival: React.FC<Props> = ({ className }) => {
-  const [products, setProduct] = useState<Product[] | null>();
-  const [loading, setLoading] = useState<boolean>(false);
-
-  useEffect(() => {
-    const fetchProducts = async () => {
-      setProduct(null);
-      // const abortController = new AbortController();
-      try {
-        const response = await getProducts(setLoading);
-        setProduct(response.reverse());
-      } catch (error) {
-        console.log("Fetch aborted");
-      }
-    };
-    fetchProducts();
-  }, []);
-
-  if (!products) {
-    return null;
-  }
-
-  const renderProduct = () => {
-    const renderedProducts = [];
-    for (let i = 0; i < 4; i++) {
-      renderedProducts.push(
-        <CarouselItem
-          key={i}
-          className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4 basis-full mb-2"
-        >
-          <ProductCard sizeBtn={12} data={products[i]} />
-        </CarouselItem>
-      );
-    }
-    return renderedProducts;
-  };
+const NewArrival: React.FC<Props> = ({ products, className }) => {
+  if (!products.length) return null;
 
   return (
-    <div className={cn("", styles.container, className)}>
-      <TitleSection className="pb-2" title={"New Arrivals"} />
-      <div className="text-end w-full">
-        <Link
-          href={"/shoes"}
-          className={cn(
-            " inline-block ",
-            textStyle.base,
-            styles.underlineTrans
-          )}
-        >
-          View all
+    <div className={cn(styles.container, className)}>
+      <TitleSection className="pb-2" title="Hàng mới về" />
+      <div className="w-full text-end">
+        <Link href="/tat-ca" className={cn("inline-block", textStyle.base, styles.underlineTrans)}>
+          Xem tất cả
         </Link>
       </div>
       <Carousel
-        opts={{
-          align: "center",
-          breakpoints: {
-            "(min-width: 1280px)": { active: false },
-          },
-        }}
-        className={cn("w-full mt-2", styles.sliderCarousel)}
+        opts={{ align: "start", breakpoints: { "(min-width: 1280px)": { active: false } } }}
+        className={cn("mt-2 w-full", styles.sliderCarousel)}
       >
-        <CarouselContent>{renderProduct()}</CarouselContent>
+        <CarouselContent>
+          {products.slice(0, 4).map((product) => (
+            <CarouselItem key={product.id} className="mb-2 basis-4/5 sm:basis-1/2 lg:basis-1/3 xl:basis-1/4">
+              <ProductCard product={product} />
+            </CarouselItem>
+          ))}
+        </CarouselContent>
       </Carousel>
     </div>
   );

@@ -1,16 +1,9 @@
-"use client";
-
-import { cn } from "@/lib/utils";
-import styles from "@/app/main.module.scss";
-import textStyle from "@/lib/styles";
+import { Fragment, cache } from "react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getShopProduct, getShopProducts } from "@/lib/shop";
+import ProductDetail from "@/components/product/product-detail";
 import UMayLike from "@/components/sections/u-may-like";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -19,139 +12,63 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Suspense, useEffect, useState } from "react";
-import {
-  getACategory,
-  getAProduct,
-  getCategories,
-} from "@/actions/products/product-service";
-import { Product, Category } from "@/types";
 
-interface ProductPageProps {
-  params: { productId: string };
+export const dynamic = "force-dynamic";
+
+interface Props {
+  params: { categoryName: string; productId: string };
 }
 
-const ProductPage: React.FC<ProductPageProps> = ({ params }) => {
-  const [productData, setProductData] = useState<Product | null>(null);
-  const [category, setCategory] = useState<Category | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
+const loadProduct = cache(getShopProduct);
 
-  // Fetch Product
+const GENDER_HREF: Record<string, string> = { Nam: "/nam", Nữ: "/nu", "Trẻ em": "/tre-em" };
 
-  useEffect(() => {
-    const fetchProduct = async () => {
-      const res = await getAProduct(params.productId, setLoading);
-      setProductData(res);
-    };
-    fetchProduct();
-  }, []);
-  // Fetch Product
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const product = await loadProduct(params.productId);
+  return product
+    ? { title: `${product.name} - ${product.color.name} | Wonders`, description: product.description }
+    : { title: "Không tìm thấy sản phẩm | Wonders" };
+}
 
-  // Fetch Categories
-  useEffect(() => {
-    if (!productData) {
-      return;
-    }
-    const fetchCategory = async () => {
-      const res = await getACategory(productData.categoryId, setLoading);
-      setCategory(res);
-    };
-    fetchCategory();
-  }, [productData?.categoryId]);
+export default async function ProductPage({ params }: Props) {
+  const product = await loadProduct(params.productId);
+  if (!product) notFound();
 
-  if (!productData) {
-    return null;
-  }
+  // Mỗi mẫu khác chỉ lấy một màu.
+  const sameGender = await getShopProducts({ gender: product.gender });
+  const others = new Map(
+    sameGender
+      .filter((p) => p.id !== product.id && (!product.modelCode || p.modelCode !== product.modelCode))
+      .map((p) => [p.modelCode ?? p.id, p])
+  );
 
-  // console.log(category)
-  // Fetch Categories
-  const renderProductImg = () => {
-    return productData.images.map((item) => (
-      <CarouselItem
-        key={item}
-        className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4 basis-full sm:pl-2"
-      >
-        <img
-          src={item}
-          alt=""
-          className="w-full h-[470px] object-cover object-center"
-        />
-      </CarouselItem>
-    ));
-  };
+  const crumbs = [
+    { label: "Trang chủ", href: "/" },
+    { label: product.gender, href: GENDER_HREF[product.gender] ?? "/tat-ca" },
+    { label: product.category.name, href: `/${product.category.slug}` },
+  ];
 
   return (
-    <div className={""}>
-      {/* Bread Crumb */}
-      <Breadcrumb className="xl:container">
+    <div>
+      <Breadcrumb className="xl:container mb-4 px-3 pt-6">
         <BreadcrumbList>
+          {crumbs.map((crumb) => (
+            <Fragment key={crumb.href}>
+              <BreadcrumbItem>
+                <BreadcrumbLink href={crumb.href}>{crumb.label}</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+            </Fragment>
+          ))}
           <BreadcrumbItem>
-            <BreadcrumbLink href="/">
-              <span className={cn(textStyle.base, styles.underlineTrans2)}>
-                Home
-              </span>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/men">
-              {" "}
-              <span
-                className={cn(
-                  textStyle.base,
-                  styles.underlineTrans2,
-                  "capitalize"
-                )}
-              >
-                {category?.genderName}
-              </span>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink href={`/${category?.name}`}>
-              {" "}
-              <span
-                className={cn(
-                  textStyle.base,
-                  styles.underlineTrans2,
-                  "capitalize"
-                )}
-              >
-                {category?.name}
-              </span>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>
-              {" "}
-              <span className={cn(textStyle.base, "capitalize")}>
-                {productData?.name}
-              </span>
-            </BreadcrumbPage>
+            <BreadcrumbPage>{product.name}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      {/* Bread Crumb */}
 
-      <Carousel
-        opts={{
-          slidesToScroll: 2,
-          align: "center",
-        }}
-        className={cn("w-full mt-2 relative px-2", styles.sliderCarousel)}
-      >
-        <CarouselContent className="ease-out">
-          {renderProductImg()}
-        </CarouselContent>
-        <CarouselPrevious className="rounded-tr-sm  border-none right-[calc(25%+4px)] bottom-0 translate-x-9 z-50 hover:bg-primary hover:text-white" />
-        <CarouselNext className="rounded-tl-sm border-none bottom-0 right-2 z-50 hover:bg-primary hover:text-white" />
-      </Carousel>
-
-      <UMayLike className={cn(styles.layoutMargin)} />
+      <ProductDetail key={product.id} product={product}>
+        <UMayLike className="my-12 sm:my-20" products={Array.from(others.values()).slice(0, 8)} />
+      </ProductDetail>
     </div>
   );
-};
-
-export default ProductPage;
+}

@@ -1,87 +1,34 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail } from "@/admin/lib/api-error";
+import { promotionInput } from "@/admin/lib/promotion-input";
 
 export const dynamic = "force-dynamic";
 
-export const PATCH = async (
-  req: Request,
-  { params }: { params: { promotionId: string } }
-) => {
+type Context = { params: { promotionId: string } };
+
+export const PATCH = async (req: Request, { params }: Context) => {
   try {
-    const body = await req.json();
-    const { name, description, discountRate, date } = body;
-    if (!name) {
-      return new NextResponse("Name is required", { status: 401 });
-    }
-    if (!description) {
-      return new NextResponse("Description is required", { status: 401 });
-    }
-    if (!discountRate) {
-      return new NextResponse("Discount Rate is required", { status: 401 });
-    }
-    if (!date?.from) {
-      return new NextResponse("Start Date is required", { status: 401 });
-    }
-    if (!date?.to) {
-      return new NextResponse("End Date is required", { status: 401 });
-    }
-    if (!params.promotionId) {
-      return new NextResponse("Promotion id is required", { status: 400 });
-    }
-    const promotion = await prismadb.promotion.updateMany({
-      where: {
-        id: params.promotionId,
-      },
-      data: {
-        name,
-        description,
-        discountRate,
-        startDate: date.from,
-        endDate: date.to,
-      },
-    });
-    return NextResponse.json(promotion);
+    const data = promotionInput(await req.json());
+    if (typeof data === "string") return fail(data);
+    return NextResponse.json(await prismadb.promotion.update({ where: { id: params.promotionId }, data }));
   } catch (error) {
-    console.log("[PROMOTION_PATCH]", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[PROMOTION_PATCH]", error);
   }
 };
 
-export const DELETE = async (
-  req: Request,
-  { params }: { params: { promotionId: string } }
-) => {
+export const DELETE = async (_req: Request, { params }: Context) => {
   try {
-    if (!params.promotionId) {
-      return new NextResponse("Promotion id is required", { status: 401 });
-    }
-    const promotion = await prismadb.promotion.delete({
-      where: { id: params.promotionId },
-    });
-    return NextResponse.json(promotion);
+    return NextResponse.json(await prismadb.promotion.delete({ where: { id: params.promotionId } }));
   } catch (error) {
-    console.log("DELETE_PROMOTION", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[PROMOTION_DELETE]", error, { inUse: "Không thể xoá: khuyến mãi đang được áp dụng cho sản phẩm" });
   }
 };
 
-export const GET = async (
-  req: Request,
-  { params }: { params: { promotionId: string } }
-) => {
+export const GET = async (_req: Request, { params }: Context) => {
   try {
-    if (!params.promotionId) {
-      return new NextResponse("Promotion id is required", { status: 401 });
-    }
-    const promotion = await prismadb.promotion.findUnique({
-      where: {
-        id: params.promotionId,
-      },
-    });
-    return NextResponse.json(promotion);
+    return NextResponse.json(await prismadb.promotion.findUnique({ where: { id: params.promotionId } }));
   } catch (error) {
-    console.log(error);
-    console.log("[PROMOTION_GET]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[PROMOTION_GET]", error);
   }
 };

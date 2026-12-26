@@ -1,30 +1,28 @@
 import prismadb from "@/lib/prismadb";
-import { RoleClient } from "./components/client";
-import { RoleColumn } from "./components/columns";
-import { format } from "date-fns";
-const RolePage = async () => {
-  const roles = await prismadb.role.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
-  if (!roles) {
-    return null;
-  }
+import { EntityList } from "@/admin/components/crud/entity-list";
+import { formatDate } from "@/admin/lib/format";
 
-  const formattedRole: RoleColumn[] = roles.map((item) => ({
-    id: item.id,
-    key: item.key,
-    value: item.value,
-    createdAt: format(item.createdAt, "MMMM do, yyyy"),
-  }));
+export default async function RolesPage() {
+  const items = await prismadb.role.findMany({ orderBy: { createdAt: "desc" } });
   return (
-    <div className="flex">
-      <div className="flex-1 space-x-4 p-8 pt-6">
-        <RoleClient data={formattedRole} />
-      </div>
-    </div>
+    <EntityList
+      title="Vai trò"
+      description="Vai trò của tài khoản. ADMIN được vào trang quản trị."
+      newHref="/dashboard/roles/new"
+      columns={[
+        { key: "key", label: "Mã vai trò" },
+        { key: "value", label: "Tên hiển thị" },
+        { key: "createdAt", label: "Ngày tạo" },
+      ]}
+      rows={items.map((item) => ({
+        id: item.id,
+        name: item.value,
+        key: item.key,
+        value: item.value,
+        createdAt: formatDate(item.createdAt),
+        editHref: `/dashboard/roles/${item.id}`,
+        apiPath: `/api/roles/${item.id}`,
+      }))}
+    />
   );
-};
-
-export default RolePage;
+}

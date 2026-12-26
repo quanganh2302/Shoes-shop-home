@@ -1,29 +1,22 @@
 import prismadb from "@/lib/prismadb";
-import { StyleClient } from "./components/client";
-import { StyleColumn } from "./components/columns";
-import { format } from "date-fns";
-const StylePage = async () => {
-  const styles = await prismadb.style.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
-  if (!styles) {
-    return null;
-  }
+import { EntityList } from "@/admin/components/crud/entity-list";
+import { formatDate } from "@/admin/lib/format";
 
-  const formattedStyle: StyleColumn[] = styles.map((item) => ({
-    id: item.id,
-    name: item.name,
-    createdAt: format(item.createdAt, "MMMM do, yyyy"),
-  }));
+export default async function ListPage() {
+  const items = await prismadb.style.findMany({ orderBy: { createdAt: "desc" } });
   return (
-    <div className="flex">
-      <div className="flex-1 space-x-4 p-8 pt-6">
-        <StyleClient data={formattedStyle} />
-      </div>
-    </div>
+    <EntityList
+      title="Kiểu dáng"
+      description="Quản lý các kiểu dáng giày"
+      newHref="/dashboard/styles/new"
+      columns={[{ key: "name", label: "Tên kiểu dáng" }, { key: "createdAt", label: "Ngày tạo" }]}
+      rows={items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        createdAt: formatDate(item.createdAt),
+        editHref: `/dashboard/styles/${item.id}`,
+        apiPath: `/api/styles/${item.id}`,
+      }))}
+    />
   );
-};
-
-export default StylePage;
+}

@@ -1,39 +1,27 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
 import { slugify } from "@/lib/format";
+import { apiError, fail, text } from "@/admin/lib/api-error";
 
 export const dynamic = "force-dynamic";
 
 export const POST = async (req: Request) => {
   try {
     const body = await req.json();
-    const { name, genderName } = body;
-    if (!name) {
-      return new NextResponse("Category name is required", { status: 401 });
-    }
-    if (!genderName) {
-      return new NextResponse("Gender name is required", { status: 401 });
-    }
-    const category = await prismadb.category.create({
-      data: {
-        name,
-        genderName,
-        slug: slugify(name),
-      },
-    });
-    return NextResponse.json(category);
+    const name = text(body.name);
+    const genderName = text(body.genderName);
+    if (!name) return fail("Vui lòng nhập tên danh mục");
+    if (!genderName) return fail("Vui lòng chọn giới tính");
+    return NextResponse.json(await prismadb.category.create({ data: { name, genderName, slug: slugify(name) } }));
   } catch (error) {
-    console.log(error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[CATEGORY_POST]", error, { unique: "Tên danh mục đã tồn tại" });
   }
 };
 
-export const GET = async (req: Request) => {
+export const GET = async () => {
   try {
-    const categories = await prismadb.category.findMany();
-    return NextResponse.json(categories);
+    return NextResponse.json(await prismadb.category.findMany());
   } catch (error) {
-    console.log(error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[CATEGORY_GET]", error);
   }
 };

@@ -1,36 +1,23 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail, text } from "@/admin/lib/api-error";
 
 export const dynamic = "force-dynamic";
 
 export const POST = async (req: Request) => {
   try {
-    const body = await req.json();
-    const { value } = body;
-
-    if (!value) {
-      return new NextResponse("Value is required", { status: 400 });
-    }
-
-    const size = await prismadb.size.create({
-      data: {
-        value,
-      },
-    });
-    return NextResponse.json(size);
+    const value = text((await req.json()).value);
+    if (!value) return fail("Vui lòng nhập size");
+    return NextResponse.json(await prismadb.size.create({ data: { value } }));
   } catch (error) {
-    console.log("[SIZE_POST]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[SIZE_POST]", error, { unique: "Size này đã tồn tại" });
   }
 };
 
-export const GET = async (req: Request) => {
+export const GET = async () => {
   try {
-    const sizes = await prismadb.size.findMany();
-    return NextResponse.json(sizes);
+    return NextResponse.json(await prismadb.size.findMany());
   } catch (error) {
-    console.log(error);
-    console.log("[SIZE_GET]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[SIZE_GET]", error);
   }
 };

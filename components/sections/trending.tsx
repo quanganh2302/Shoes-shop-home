@@ -1,74 +1,39 @@
-import { cn } from "@/lib/utils";
+import Link from "next/link";
 import styles from "@/app/main.module.scss";
 import textStyle from "@/lib/styles";
+import { assetUrl } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import TitleSection from "../blocks/title-section";
-import TrendingImg1 from "@/public/images/trending-1.jpg";
-import TrendingImg2 from "@/public/images/trending-2.jpg";
-import TrendingImg3 from "@/public/images/trending-3.jpg";
 
-interface TrendingProps {
-  className?: string;
-}
+const TILES = [
+  { image: "trending-1", title: "Chạy xa hơn", action: "Mua giày nam", href: "/nam" },
+  { image: "trending-2", title: "Xuống phố thật nhẹ", action: "Mua giày nữ", href: "/nu" },
+  { image: "trending-3", title: "Vui chơi không mỏi", action: "Mua giày trẻ em", href: "/tre-em" },
+];
 
-const Trending: React.FC<TrendingProps> = ({ className }) => {
-  return (
-    <div className={cn("", className)}>
-      <div className={cn("", styles.container)}>
-        <TitleSection title="Trending" className="pb-8" />
-        <div className="w-full flex items-center justify-between flex-col sm:flex-row gap-2 px-4 md:p-0">
-          <div className="lg:w-1/3 w-full ">
+const Trending = ({ className }: { className?: string }) => (
+  <div className={className}>
+    <div className={styles.container}>
+      <TitleSection title="Xu hướng" className="pb-8" />
+      <div className="w-full flex flex-col sm:flex-row gap-4 sm:gap-2 px-4 md:p-0">
+        {TILES.map((tile) => (
+          <Link key={tile.href} href={tile.href} className="group sm:w-1/3 w-full">
             <div
-              style={{ backgroundImage: `url(${TrendingImg1.src})` }}
+              style={{ backgroundImage: `url(${assetUrl(`/images/site/${tile.image}.webp`)})` }}
               className={cn(
-                "w-full xl:h-[490px] sm:h-[280px] h-[380px] bg-cover bg-center cursor-pointer ",
+                "w-full xl:h-[490px] sm:h-[280px] h-[380px] bg-cover bg-center overflow-hidden",
                 styles.animationHover1
               )}
-            ></div>
-            <div className="flex flex-col items-center justify-center mt-4 ">
-              <p className={cn("capitalize mb-1", textStyle.h3)}>
-                take it further
-              </p>
-              <p className={cn("uppercase",textStyle.base, styles.underlineTrans)}>
-                Shop on running
-              </p>
+            />
+            <div className="flex flex-col items-center text-center mt-4">
+              <p className={cn("mb-1", textStyle.h3)}>{tile.title}</p>
+              <p className={cn("uppercase", textStyle.base, styles.underlineTrans)}>{tile.action}</p>
             </div>
-          </div>
-          <div className="lg:w-1/3 w-full ">
-            <div
-              style={{ backgroundImage: `url(${TrendingImg2.src})` }}
-              className={cn(
-                "w-full xl:h-[490px] sm:h-[280px] h-[380px] bg-cover bg-center cursor-pointer ",
-                styles.animationHover1
-              )}
-            ></div>
-            <div className="flex flex-col items-center justify-center mt-4 ">
-              <p className={cn("capitalize mb-1", textStyle.h3)}>
-                Spring Refresh
-              </p>
-              <p className={cn("uppercase",textStyle.base, styles.underlineTrans)}>
-                SHOP SPRING WHITES
-              </p>
-            </div>
-          </div>
-          <div className="lg:w-1/3 w-full">
-            <div
-              style={{ backgroundImage: `url(${TrendingImg3.src})` }}
-              className={cn(
-                "w-full xl:h-[490px] sm:h-[280px] h-[380px] bg-cover bg-center cursor-pointer ",
-                styles.animationHover1
-              )}
-            ></div>
-            <div className="flex flex-col items-center justify-center mt-4 ">
-              <p className={cn("capitalize mb-1", textStyle.h3)}>
-                Imagine Your World
-              </p>
-              <p className={cn("uppercase",textStyle.base, styles.underlineTrans)}>SHOP KID</p>
-            </div>
-          </div>
-        </div>
+          </Link>
+        ))}
       </div>
     </div>
-  );
-};
+  </div>
+);
 
 export default Trending;

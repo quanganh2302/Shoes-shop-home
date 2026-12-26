@@ -1,29 +1,22 @@
 import prismadb from "@/lib/prismadb";
-import { GenderClient } from "./components/client";
-import { GenderColumn } from "./components/columns";
-import { format } from "date-fns";
-const GenderPage = async () => {
-  const genders = await prismadb.gender.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
-  if (!genders) {
-    return null;
-  }
+import { EntityList } from "@/admin/components/crud/entity-list";
+import { formatDate } from "@/admin/lib/format";
 
-  const formattedgender: GenderColumn[] = genders.map((item) =>({
-    id: item.id,
-    name: item.name,  
-    createdAt: format(item.createdAt, "MMMM do, yyyy")
-  }))
+export default async function ListPage() {
+  const items = await prismadb.gender.findMany({ orderBy: { createdAt: "desc" } });
   return (
-    <div className="flex">
-      <div className="flex-1 space-x-4 p-8 pt-6">
-        <GenderClient data={formattedgender}/>
-      </div>
-    </div>
+    <EntityList
+      title="Giới tính"
+      description="Nhóm khách hàng của danh mục"
+      newHref="/dashboard/genders/new"
+      columns={[{ key: "name", label: "Tên giới tính" }, { key: "createdAt", label: "Ngày tạo" }]}
+      rows={items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        createdAt: formatDate(item.createdAt),
+        editHref: `/dashboard/genders/${item.id}`,
+        apiPath: `/api/genders/${item.id}`,
+      }))}
+    />
   );
-};
-
-export default GenderPage;
+}

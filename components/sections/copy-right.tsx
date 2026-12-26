@@ -1,24 +1,16 @@
 import { cn } from "@/lib/utils";
-import styles from "@/app/main.module.scss";
-import textStyle from "@/lib/styles";
-interface CopyRightProps {
-  className?: string;
-}
 
-const CopyRight: React.FC<CopyRightProps> = ({ className }) => {
-  return (
-    <div
-      className={cn(
-        "bg-black border-t border-gray/40 flex items-center justify-center py-4",
-        className
-      )}
-    >
-      <p className={cn(textStyle.sm, "text-gray")}>
-        @ Copyright <span className="text-accent">Lucas</span> 2024. All right
-        reserved
-      </p>
-    </div>
-  );
-};
+// pb lớn trên di động để thanh điều hướng nổi không che chữ.
+const CopyRight = ({ className }: { className?: string }) => (
+  <div className={cn("bg-black border-t border-gray/40 flex flex-col items-center gap-1 pt-4 pb-40 xl:pb-4 px-4 text-center", className)}>
+    <p className="font-futura text-sm text-gray">© 2026 Wonders. Nội dung chỉ mang tính minh hoạ.</p>
+    <p className="font-futura text-sm text-gray">
+      Website demo bởi{" "}
+      <a href="https://www.kat-solutions.net" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+        Kat Solutions
+      </a>
+    </p>
+  </div>
+);
 
 export default CopyRight;

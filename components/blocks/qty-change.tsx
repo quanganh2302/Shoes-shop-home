@@ -1,34 +1,28 @@
 "use client";
-
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Minus, Plus } from "lucide-react";
 
 interface QtyProps {
-  className?: string;
-  onChange?: () => void;
+  value: number;
+  max: number;
+  /** Tên sản phẩm, để trình đọc màn hình phân biệt các nút */
+  label: string;
+  onChange: (value: number) => void;
 }
 
-const QtyChange: React.FC<QtyProps> = ({ className, onChange }) => {
-  const [qty, setQty] = useState(1);
+const button = "flex h-8 w-8 items-center justify-center hover:text-primary disabled:cursor-not-allowed disabled:opacity-30";
 
-  return (
-    <div className="border border-borderLine rounded-sm flex items-baseline justify-between gap-4">
-      <Button
-        onClick={() => setQty(qty - 1)}
-        disabled={qty === 1 ? true : false}
-        className="bg-transparent hover:bg-transparent text-black w-1 h-8"
-      >
-        -
-      </Button>
-      <div className="text-[12px]">{qty}</div>
-      <Button
-        onClick={() => setQty(qty + 1)}
-        className="bg-transparent hover:bg-transparent text-black w-1 h-8"
-      >
-        +
-      </Button>
-    </div>
-  );
-};
+const QtyChange: React.FC<QtyProps> = ({ value, max, label, onChange }) => (
+  <div role="group" aria-label={`Số lượng ${label}`} className="inline-flex items-center rounded-sm border border-borderLine">
+    <button type="button" className={button} disabled={value <= 1} onClick={() => onChange(value - 1)} aria-label={`Giảm số lượng ${label}`}>
+      <Minus className="h-3 w-3" />
+    </button>
+    <span className="w-8 text-center text-sm" aria-live="polite">
+      {value}
+    </span>
+    <button type="button" className={button} disabled={value >= max} onClick={() => onChange(value + 1)} aria-label={`Tăng số lượng ${label}`}>
+      <Plus className="h-3 w-3" />
+    </button>
+  </div>
+);
 
 export default QtyChange;

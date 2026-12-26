@@ -1,51 +1,24 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail } from "@/admin/lib/api-error";
+import { promotionInput } from "@/admin/lib/promotion-input";
 
 export const dynamic = "force-dynamic";
 
 export const POST = async (req: Request) => {
   try {
-    const body = await req.json();
-    const { name, description, discountRate, date } = body;
-
-    if (!name) {
-      return new NextResponse("Name is required", { status: 401 });
-    }
-    if (!description) {
-      return new NextResponse("Description is required", { status: 401 });
-    }
-    if (!discountRate) {
-      return new NextResponse("Discount Rate is required", { status: 401 });
-    }
-    if (!date?.from) {
-      return new NextResponse("Start Date is required", { status: 401 });
-    }
-    if (!date?.to) {
-      return new NextResponse("End Date is required", { status: 401 });
-    }
-    const promotion = await prismadb.promotion.create({
-      data: {
-        name,
-        description,
-        discountRate,
-        startDate: date.from,
-        endDate: date.to,
-      },
-    });
-    return NextResponse.json(promotion);
+    const data = promotionInput(await req.json());
+    if (typeof data === "string") return fail(data);
+    return NextResponse.json(await prismadb.promotion.create({ data }));
   } catch (error) {
-    console.log("[PROMOTION_POST]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[PROMOTION_POST]", error);
   }
 };
 
-export const GET = async (req: Request) => {
+export const GET = async () => {
   try {
-    const promotions = await prismadb.promotion.findMany();
-    return NextResponse.json(promotions);
+    return NextResponse.json(await prismadb.promotion.findMany());
   } catch (error) {
-    console.log(error);
-    console.log("[PROMOTION_GET]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[PROMOTION_GET]", error);
   }
 };

@@ -1,5 +1,7 @@
 /* @import url("../public/fonts/fonts.css"); */
 
+@config "../tailwind.config.ts";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -105,13 +107,13 @@ body,
     --primary-foreground: 360 100% 100%;
     --secondary: 121 69% 46%;
     --secondary-foreground: 90 13% 3%;
-    --muted: 81 14% 20%;
-    --muted-foreground: 234 18% 68%;
+    --muted: 252 30% 96%;
+    --muted-foreground: 240 8% 44%;
     --background-input: 258 38% 95%;
     --accent: 32 80% 51%;
     --accent-foreground: 90 13% 3%;
     --destructive: 0 85% 60%;
-    --destructive-foreground: 90 13% 3%;
+    --destructive-foreground: 0 0% 100%;
     --border: 81 14% 20%;
     --border-line: 0 0% 88%;
     --input: 81 14% 20%;

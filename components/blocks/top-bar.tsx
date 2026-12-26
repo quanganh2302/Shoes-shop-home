@@ -1,20 +1,12 @@
-"use client";
-
-import { cn } from "@/lib/utils";
-import textStyle from "@/lib/styles"; 
 import Link from "next/link";
+import { formatVnd } from "@/lib/format";
+import { FREE_SHIP_FROM } from "@/lib/shop-types";
 
-const TopBar = () => {
-  return (
-    <div className="w-full py-2 flex items-center justify-center bg-primary gap-2">
-      <p className={cn("uppercase text-white" , textStyle.sm)}>
-        CASH ON DELIVERY IS NOW AVAILABLE!
-      </p>
-      <Link className={cn("underline capitalize text-white ", textStyle.navLink)} href="/">
-        Shop now!
-      </Link>
-    </div>
-  );
-};
+const TopBar = () => (
+  <div className="w-full h-10 flex items-center justify-center bg-primary gap-2 px-2 font-futura text-white whitespace-nowrap">
+    <p className="text-xs sm:text-sm uppercase truncate">Miễn phí vận chuyển cho đơn từ {formatVnd(FREE_SHIP_FROM)}</p>
+    <Link href="/tat-ca" className="text-xs sm:text-sm font-semibold underline">Mua ngay</Link>
+  </div>
+);
 
 export default TopBar;

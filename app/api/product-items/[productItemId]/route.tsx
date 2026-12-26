@@ -1,118 +1,30 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail } from "@/admin/lib/api-error";
+import { productItemInput, syncStock } from "@/admin/lib/stock";
 
-export const PATCH = async (
-  req: Request,
-  { params }: { params: { productItemId: string } }
-) => {
+type Context = { params: { productItemId: string } };
+
+export const PATCH = async (req: Request, { params }: Context) => {
   try {
-    const body = await req.json();
-    const { productId, sizeValue, qty_in_stoke } = body;
-
-    if (!productId) {
-      return new NextResponse("Product Item Id is required", { status: 400 });
-    }
-    if (!sizeValue) {
-      return new NextResponse("Size value is required", { status: 400 });
-    }
-    if (!qty_in_stoke) {
-      return new NextResponse("Quantity is required", { status: 400 });
-    }
-    const productItem = await prismadb.productItem.updateMany({
-      where: {
-        id: params.productItemId,
-      },
-      data: {
-        productId,
-        sizeValue,
-        qty_in_stoke,
-      },
-    });
-
-    // Update quantity of Product Item
-
-    const totalQuantity = await prismadb.productItem.aggregate({
-      _sum: {
-        qty_in_stoke: true,
-      },
-      where: {
-        productId,
-      },
-    });
-
-    await prismadb.product.update({
-      where: {
-        id: productId,
-      },
-      data: {
-        qty_in_stoke: totalQuantity._sum.qty_in_stoke || 0,
-      },
-    });
-
-    return NextResponse.json(productItem);
+    const data = productItemInput(await req.json());
+    if (typeof data === "string") return fail(data);
+    const before = await prismadb.productItem.findUnique({ where: { id: params.productItemId } });
+    const item = await prismadb.productItem.update({ where: { id: params.productItemId }, data });
+    await syncStock(prismadb, data.productId);
+    if (before && before.productId !== data.productId) await syncStock(prismadb, before.productId);
+    return NextResponse.json(item);
   } catch (error) {
-    console.log("[PRODUCT_ITEM_PATCH]", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[PRODUCT_ITEM_PATCH]", error, { unique: "Sản phẩm này đã có size đó" });
   }
 };
 
-export const DELETE = async (
-  req: Request,
-  { params }: { params: { productItemId: string } }
-) => {
+export const DELETE = async (_req: Request, { params }: Context) => {
   try {
-    if (!params.productItemId) {
-      return new NextResponse("Product id is required", { status: 400 });
-    }
-
-    const productItemBefore = await prismadb.productItem.findUnique({
-      where: {
-        id: params.productItemId,
-      },
-    });
-
-    const productItem = await prismadb.productItem.delete({
-      where: { id: params.productItemId },
-    });
-
-    const productItemAfter = await prismadb.productItem.findMany({
-      where: {
-        productId: productItemBefore?.productId,
-      },
-    });
-
-    if (productItemAfter) {
-      const totalQuantity = await prismadb.productItem.aggregate({
-        _sum: {
-          qty_in_stoke: true,
-        },
-        where: {
-          productId: productItemBefore?.productId,
-        },
-      });
-
-      await prismadb.product.update({
-        where: {
-          id: productItemBefore?.productId,
-        },
-        data: {
-          qty_in_stoke: totalQuantity._sum.qty_in_stoke || 0,
-        },
-      });
-    } else {
-      await prismadb.product.update({
-        where: {
-          id: productItemBefore?.productId,
-        },
-        data: {
-          qty_in_stoke: 0,
-        },
-      });
-    }
-
-    return NextResponse.json(productItem);
+    const item = await prismadb.productItem.delete({ where: { id: params.productItemId } });
+    await syncStock(prismadb, item.productId);
+    return NextResponse.json(item);
   } catch (error) {
-    console.log("PRODUCT_ITEM_DELETE", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[PRODUCT_ITEM_DELETE]", error);
   }
 };

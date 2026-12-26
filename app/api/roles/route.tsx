@@ -1,39 +1,26 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail, text } from "@/admin/lib/api-error";
 
 export const dynamic = "force-dynamic";
 
 export const POST = async (req: Request) => {
   try {
     const body = await req.json();
-    const { key, value } = body;
-
-    if (!value) {
-      return new NextResponse("Value is required", { status: 401 });
-    }
-    if (!key) {
-      return new NextResponse("Key is required", { status: 401 });
-    }
-    const role = await prismadb.role.create({
-      data: {
-        value,
-        key,
-      },
-    });
-    return NextResponse.json(role);
+    const key = text(body.key).toUpperCase();
+    const value = text(body.value);
+    if (!key) return fail("Vui lòng nhập mã vai trò");
+    if (!value) return fail("Vui lòng nhập tên hiển thị");
+    return NextResponse.json(await prismadb.role.create({ data: { key, value } }));
   } catch (error) {
-    console.log("[ROLE_POST]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[ROLE_POST]", error, { unique: "Mã vai trò đã tồn tại" });
   }
 };
 
-export const GET = async (req: Request) => {
+export const GET = async () => {
   try {
-    const roles = await prismadb.role.findMany();
-    return NextResponse.json(roles);
+    return NextResponse.json(await prismadb.role.findMany());
   } catch (error) {
-    console.log(error);
-    console.log("[ROLE_GET]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[ROLE_GET]", error);
   }
 };

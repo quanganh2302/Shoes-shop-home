@@ -1,48 +1,45 @@
-"use client";
+import Link from "next/link";
+import styles from "@/app/main.module.scss";
+import Blog from "@/components/sections/blog";
+import Collection from "@/components/sections/collection";
 import Hero from "@/components/sections/hero";
 import NewArrival from "@/components/sections/new-arrivals";
-import Trending from "@/components/sections/trending";
-import { cn } from "@/lib/utils";
-import styles from "@/app/main.module.scss";
-import textStyle from "@/lib/styles";
-import BgImg from "@/public/images/nike-just-do-it.png";
-import { Button } from "@/components/ui/button";
-import Collection from "@/components/sections/collection";
 import PinSection from "@/components/sections/pin-section/pin-section";
-import Blog from "@/components/sections/blog";
+import Trending from "@/components/sections/trending";
+import { Button } from "@/components/ui/button";
+import { assetUrl } from "@/lib/format";
+import { getShopProducts } from "@/lib/shop";
+import { cn } from "@/lib/utils";
 
-const HomePage = () => {
+export const dynamic = "force-dynamic";
+
+const HomePage = async () => {
+  const products = await getShopProducts();
+  const featured = products.filter((p) => p.isFeatured);
+
   return (
-    <div className={""}>
+    <div>
       <Hero />
-      <NewArrival className={cn("", styles.layoutMargin)} />
-      <Trending className={cn("", styles.layoutMargin)} />
+      <NewArrival products={products.slice(0, 8)} className={styles.layoutMargin} />
+      <Trending className={styles.layoutMargin} />
       <div className="relative mt-12 lg:mt-16 mb-28 lg:mb-16">
-        <img className="w-full" src={BgImg.src} alt="hero image" />
-        <div
+        <img
+          className="w-full min-h-[260px] object-cover"
+          src={assetUrl("/images/site/banner-running.webp")}
+          alt="Bộ sưu tập giày chạy bộ"
+        />
+        <Button
+          asChild
           className={cn(
-            "absolute lg:top-3/4 lg:left-6 lg:translate-x-0 -bottom-16 left-1/2 -translate-x-1/2 transition-all duration-300 ease-in-out "
+            "absolute lg:bottom-8 lg:left-6 lg:translate-x-0 -bottom-16 left-1/2 -translate-x-1/2 h-11 px-10 uppercase font-futura font-semibold",
+            styles.hoverBtn1
           )}
         >
-          <div
-            className={cn(
-              "mt-4 w-full h-11 rounded-md flex items-center justify-center",
-              styles.hoverBtn1
-            )}
-          >
-            <Button
-              className={cn(
-                " capitalize w-full h-full bg-transparent hover:bg-transparent ",
-                textStyle.textButton
-              )}
-            >
-              SHOP 2000’s RUNNING
-            </Button>
-          </div>
-        </div>
+          <Link href={`/tim-kiem?q=${encodeURIComponent("chạy bộ")}`}>Mua giày chạy bộ</Link>
+        </Button>
       </div>
-      <Collection className={cn("", styles.layoutMargin)} />
-      <PinSection className={cn("", styles.layoutMargin)} />
+      <Collection className={styles.layoutMargin} />
+      <PinSection products={featured.length ? featured : products} className={styles.layoutMargin} />
       <Blog className={cn("container", styles.layoutMargin)} />
     </div>
   );

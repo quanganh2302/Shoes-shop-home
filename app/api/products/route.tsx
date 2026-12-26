@@ -1,88 +1,38 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail, text } from "@/admin/lib/api-error";
+import { productInput, saveStock } from "@/admin/lib/product-input";
 
 export const dynamic = "force-dynamic";
 
 export const POST = async (req: Request) => {
   try {
     const body = await req.json();
-    const {
-      name,
-      SKU,
-      price,
-      images,
-      colorId,
-      brandId,
-      styleId,
-      promotionId,
-      isFeatured,
-      isArchived,
-      avatarURL,
-      categoryId,
-      description,
-      modelCode,
-    } = body;
-    if (!name) {
-      return new NextResponse("Product name is required", { status: 400 });
-    }
-    if (!colorId) {
-      return new NextResponse("Color id is required", { status: 400 });
-    }
-    if (!brandId) {
-      return new NextResponse("Brand id is required", { status: 400 });
-    }
-    if (!styleId) {
-      return new NextResponse("Style id is required", { status: 400 });
-    }
-    if (!SKU) {
-      return new NextResponse("SKU is required", { status: 400 });
-    }
-    if (!description) {
-      return new NextResponse("imageUrl is required", { status: 401 });
-    }
-    if (!categoryId) {
-      return new NextResponse("Category id is required", { status: 401 });
-    }
-    if (!price) {
-      return new NextResponse("Price is required", { status: 400 });
-    }
-    if (!avatarURL) {
-      return new NextResponse("AvatarURL is required", { status: 400 });
-    }
-    if (!images || !images.length) {
-      return new NextResponse("imageURL is required", { status: 400 });
-    }
-    const product = await prismadb.product.create({
-      data: {
-        name,
-        promotionId,
-        isFeatured,
-        isArchived,
-        colorId,
-        brandId,
-        styleId,
-        SKU,
-        avatarURL,
-        price,
-        categoryId,
-        description,
-        images,
-        modelCode: modelCode?.trim() || null,
+    const input = productInput(body);
+    if (typeof input === "string") return fail(input);
+    const product = await prismadb.$transaction(
+      async (tx) => {
+        const created = await tx.product.create({ data: input.data });
+        await saveStock(tx, created.id, input.stock);
+        // "Thêm màu khác": mẫu gốc chưa có mã thì gán cùng mã để hai màu nối với nhau.
+        const sourceId = text(body.linkFromId);
+        if (sourceId && input.data.modelCode) {
+          await tx.product.updateMany({ where: { id: sourceId, modelCode: null }, data: { modelCode: input.data.modelCode } });
+        }
+        return created;
       },
-    });
+      { timeout: 15_000, maxWait: 10_000 }
+    );
     return NextResponse.json(product);
   } catch (error) {
-    console.log("PRODUCT_POST", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[PRODUCT_POST]", error, { unique: "SKU này đã tồn tại" });
   }
 };
 
-export const GET = async (req: Request) => {
+export const GET = async () => {
   try {
-    const products = await prismadb.product.findMany();
-    return NextResponse.json(products);
+    return NextResponse.json(await prismadb.product.findMany());
   } catch (error) {
-    console.log("PRODUCT_GET", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[PRODUCT_GET]", error);
   }
 };

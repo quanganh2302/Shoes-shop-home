@@ -1,52 +1,24 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail } from "@/admin/lib/api-error";
+import { colorInput } from "@/admin/lib/color-input";
 
-export const PATCH = async (
-  req: Request,
-  { params }: { params: { colorId: string } }
-) => {
+type Context = { params: { colorId: string } };
+
+export const PATCH = async (req: Request, { params }: Context) => {
   try {
-    const body = await req.json();
-    const { name, value } = body;
-    if (!name) {
-      return new NextResponse("color name is required", { status: 400 });
-    }
-    if (!value) {
-      return new NextResponse("Value is required", { status: 400 });
-    }
-    if (!params.colorId) {
-      return new NextResponse("Color id is required", { status: 400 });
-    }
-    const color = await prismadb.color.updateMany({
-      where: {
-        id: params.colorId,
-      },
-      data: {
-        name,
-        value,
-      },
-    });
-    return NextResponse.json(color);
+    const data = colorInput(await req.json());
+    if (typeof data === "string") return fail(data);
+    return NextResponse.json(await prismadb.color.update({ where: { id: params.colorId }, data }));
   } catch (error) {
-    console.log("[COLOR_PATCH]", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[COLOR_PATCH]", error, { unique: "Tên màu hoặc mã màu đã tồn tại" });
   }
 };
 
-export const DELETE = async (
-  req: Request,
-  { params }: { params: { colorId: string } }
-) => {
+export const DELETE = async (_req: Request, { params }: Context) => {
   try {
-    if (!params.colorId) {
-      return new NextResponse("color id is required", { status: 401 });
-    }
-    const color = await prismadb.color.delete({
-      where: { id: params.colorId },
-    });
-    return NextResponse.json(color);
+    return NextResponse.json(await prismadb.color.delete({ where: { id: params.colorId } }));
   } catch (error) {
-    console.log("COLOR_DELETE", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[COLOR_DELETE]", error, { inUse: "Không thể xoá: còn sản phẩm dùng màu này" });
   }
 };

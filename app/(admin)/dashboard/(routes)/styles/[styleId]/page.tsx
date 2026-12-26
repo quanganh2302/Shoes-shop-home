@@ -1,18 +1,19 @@
+import { notFound } from "next/navigation";
 import prismadb from "@/lib/prismadb";
-import StyleForm from "./components/style-form";
-const StylePage = async ({ params }: { params: { styleId: string } }) => {
-  const style = await prismadb.style.findUnique({
-    where: {
-      id: params.styleId,
-    },
-  });
-  return (
-    <div className="flex-col">
-      <div className="flex-1 space-x-4 p-8">
-        <StyleForm  initialData={style} />
-      </div>
-    </div>
-  );
-};
+import { EntityForm } from "@/admin/components/crud/entity-form";
 
-export default StylePage;
+export default async function EditPage({ params }: { params: { styleId: string } }) {
+  const isNew = params.styleId === "new";
+  const item = isNew ? null : await prismadb.style.findUnique({ where: { id: params.styleId } });
+  if (!isNew && !item) notFound();
+  return (
+    <EntityForm
+      title={item ? "Sửa kiểu dáng" : "Thêm kiểu dáng"}
+      isEdit={!!item}
+      fields={[{ name: "name", label: "Tên kiểu dáng", required: true }]}
+      initial={{ name: item?.name ?? "" }}
+      apiPath={item ? `/api/styles/${item.id}` : "/api/styles"}
+      listPath="/dashboard/styles"
+    />
+  );
+}

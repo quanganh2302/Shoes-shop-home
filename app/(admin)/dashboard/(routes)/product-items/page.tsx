@@ -1,32 +1,37 @@
 import prismadb from "@/lib/prismadb";
-import { ProductItemClient } from "./components/client";
-import { ProductItemColumn } from "./components/columns";
-import { format } from "date-fns";
-const ProductItemPage = async () => {
-  const productItems = await prismadb.productItem.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
+import { EntityList } from "@/admin/components/crud/entity-list";
+import { formatDate } from "@/admin/lib/format";
+
+export default async function ProductItemsPage() {
+  const items = await prismadb.productItem.findMany({
+    include: { Product: { include: { Color: true } } },
+    orderBy: [{ Product: { name: "asc" } }, { productId: "asc" }, { sizeValue: "asc" }],
   });
-  if (!productItems) {
-    return null;
-  }
-
-
-  const formattedProductItem: ProductItemColumn[] = productItems.map(
-    (item) => ({
-      id: item.id,
-      createdAt: format(item.createdAt, "MMMM do, yyyy"),
-    })
-  );
-
   return (
-    <div className="flex">
-      <div className="flex-1 space-x-4 p-8 pt-6">
-        <ProductItemClient data={formattedProductItem} />
-      </div>
-    </div>
+    <EntityList
+      title="Tồn kho theo size"
+      description="Số lượng còn lại của từng màu và size"
+      newHref="/dashboard/product-items/new"
+      columns={[
+        { key: "product", label: "Sản phẩm" },
+        { key: "color", label: "Màu" },
+        { key: "sku", label: "SKU" },
+        { key: "size", label: "Size" },
+        { key: "quantity", label: "Số lượng" },
+        { key: "updatedAt", label: "Cập nhật" },
+      ]}
+      rows={items.map((item) => ({
+        id: item.id,
+        name: `${item.Product.name} - ${item.Product.Color.name}, size ${item.sizeValue}`,
+        product: item.Product.name,
+        color: item.Product.Color.name,
+        sku: item.Product.SKU,
+        size: item.sizeValue,
+        quantity: String(Number(item.qty_in_stoke)),
+        updatedAt: formatDate(item.updatedAt),
+        editHref: `/dashboard/product-items/${item.id}`,
+        apiPath: `/api/product-items/${item.id}`,
+      }))}
+    />
   );
-};
-
-export default ProductItemPage;
+}

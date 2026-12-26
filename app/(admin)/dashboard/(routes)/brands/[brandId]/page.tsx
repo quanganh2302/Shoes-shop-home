@@ -1,18 +1,19 @@
+import { notFound } from "next/navigation";
 import prismadb from "@/lib/prismadb";
-import BrandForm from "./components/brand-form";
-const BrandPage = async ({ params }: { params: { brandId: string } }) => {
-  const brand = await prismadb.brand.findUnique({
-    where: {
-      id: params.brandId,
-    },
-  });
-  return (
-    <div className="flex-col">
-      <div className="flex-1 space-x-4 p-8">
-        <BrandForm  initialData={brand} />
-      </div>
-    </div>
-  );
-};
+import { EntityForm } from "@/admin/components/crud/entity-form";
 
-export default BrandPage;
+export default async function EditPage({ params }: { params: { brandId: string } }) {
+  const isNew = params.brandId === "new";
+  const item = isNew ? null : await prismadb.brand.findUnique({ where: { id: params.brandId } });
+  if (!isNew && !item) notFound();
+  return (
+    <EntityForm
+      title={item ? "Sửa thương hiệu" : "Thêm thương hiệu"}
+      isEdit={!!item}
+      fields={[{ name: "name", label: "Tên thương hiệu", required: true }]}
+      initial={{ name: item?.name ?? "" }}
+      apiPath={item ? `/api/brands/${item.id}` : "/api/brands"}
+      listPath="/dashboard/brands"
+    />
+  );
+}

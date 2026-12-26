@@ -1,39 +1,24 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail } from "@/admin/lib/api-error";
+import { colorInput } from "@/admin/lib/color-input";
 
 export const dynamic = "force-dynamic";
 
 export const POST = async (req: Request) => {
   try {
-    const body = await req.json();
-    const { name, value } = body;
-
-    if (!name) {
-      return new NextResponse("Name is required", { status: 400 });
-    }
-    if (!value) {
-      return new NextResponse("Value is required", { status: 400 });
-    }
-    const color = await prismadb.color.create({
-      data: {
-        name,
-        value,
-      },
-    });
-    return NextResponse.json(color);
+    const data = colorInput(await req.json());
+    if (typeof data === "string") return fail(data);
+    return NextResponse.json(await prismadb.color.create({ data }));
   } catch (error) {
-    console.log("[COLOR_POST]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[COLOR_POST]", error, { unique: "Tên màu hoặc mã màu đã tồn tại" });
   }
 };
 
-export const GET = async (req: Request) => {
+export const GET = async () => {
   try {
-    const colors = await prismadb.color.findMany();
-    return NextResponse.json(colors);
+    return NextResponse.json(await prismadb.color.findMany());
   } catch (error) {
-    console.log(error);
-    console.log("[COLOR_GET]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[COLOR_GET]", error);
   }
 };

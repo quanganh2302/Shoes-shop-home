@@ -1,18 +1,22 @@
+import { notFound } from "next/navigation";
 import prismadb from "@/lib/prismadb";
-import RoleForm from "./components/role-form";
-const RolePage = async ({ params }: { params: { roleId: string } }) => {
-  const role = await prismadb.role.findUnique({
-    where: {
-      id: params.roleId,
-    },
-  });
-  return (
-    <div className="flex-col">
-      <div className="flex-1 space-x-4 p-8">
-        <RoleForm initialData={role} />
-      </div>
-    </div>
-  );
-};
+import { EntityForm } from "@/admin/components/crud/entity-form";
 
-export default RolePage;
+export default async function RolePage({ params }: { params: { roleId: string } }) {
+  const isNew = params.roleId === "new";
+  const item = isNew ? null : await prismadb.role.findUnique({ where: { id: params.roleId } });
+  if (!isNew && !item) notFound();
+  return (
+    <EntityForm
+      title={item ? "Sửa vai trò" : "Thêm vai trò"}
+      isEdit={!!item}
+      fields={[
+        { name: "key", label: "Mã vai trò", required: true, placeholder: "STAFF", hint: "Mã ADMIN và CUSTOMER không được đổi hoặc xoá" },
+        { name: "value", label: "Tên hiển thị", required: true, placeholder: "Nhân viên" },
+      ]}
+      initial={{ key: item?.key ?? "", value: item?.value ?? "" }}
+      apiPath={item ? `/api/roles/${item.id}` : "/api/roles"}
+      listPath="/dashboard/roles"
+    />
+  );
+}

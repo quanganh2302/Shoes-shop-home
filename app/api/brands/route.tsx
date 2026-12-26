@@ -1,36 +1,23 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail, text } from "@/admin/lib/api-error";
 
 export const dynamic = "force-dynamic";
 
 export const POST = async (req: Request) => {
   try {
-    const body = await req.json();
-    const { name } = body;
-
-    if (!name) {
-      return new NextResponse("Name is required", { status: 400 });
-    }
-
-    const brand = await prismadb.brand.create({
-      data: {
-        name,
-      },
-    });
-    return NextResponse.json(brand);
+    const name = text((await req.json()).name);
+    if (!name) return fail("Vui lòng nhập tên thương hiệu");
+    return NextResponse.json(await prismadb.brand.create({ data: { name } }));
   } catch (error) {
-    console.log("[BRAND_POST]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[brand POST]", error, { unique: "Tên thương hiệu đã tồn tại" });
   }
 };
 
-export const GET = async (req: Request) => {
+export const GET = async () => {
   try {
-    const brands = await prismadb.brand.findMany();
-    return NextResponse.json(brands);
+    return NextResponse.json(await prismadb.brand.findMany());
   } catch (error) {
-    console.log(error);
-    console.log("[BRAND_GET]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[brand GET]", error);
   }
 };

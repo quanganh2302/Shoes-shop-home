@@ -1,131 +1,86 @@
 "use client";
 
-import * as React from "react";
+import { useState } from "react";
+import { slugify } from "@/lib/format";
+import { panel } from "@/admin/components/crud/page";
 import { Button } from "@/admin/components/ui/button";
 import { Input } from "@/admin/components/ui/input";
-import {
-  ColumnDef,
-  ColumnFiltersState,
-  flexRender,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getFilteredRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/admin/components/ui/table";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/admin/components/ui/table";
+export type Column<T> = { key: string; label: string; render?: (row: T) => React.ReactNode };
 
-interface DataTableProps<TData, TValue> {
-  columns: ColumnDef<TData, TValue>[];
-  data: TData[];
-  searchKey: string;
+const PAGE_SIZE = 10;
+
+interface DataTableProps<T> {
+  columns: Column<T>[];
+  rows: T[];
+  searchKeys: string[];
 }
 
-export function DataTable<TData, TValue>({
-  columns,
-  data,
-  searchKey,
-}: DataTableProps<TData, TValue>) {
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
-  );
-  const table = useReactTable({
-    data,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    onColumnFiltersChange: setColumnFilters,
-    getFilteredRowModel: getFilteredRowModel(),
-    state: {
-      columnFilters,
-    },
-  });
+export function DataTable<T extends { id: string }>({ columns, rows, searchKeys }: DataTableProps<T>) {
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(0);
+  const value = (row: T, key: string) => String((row as Record<string, unknown>)[key] ?? "");
+
+  // Tìm không phân biệt dấu: "giay" khớp "Giày"
+  const needle = slugify(query) || query.trim().toLowerCase();
+  const found = needle
+    ? rows.filter((row) => searchKeys.some((key) => (slugify(value(row, key)) || value(row, key).toLowerCase()).includes(needle)))
+    : rows;
+  const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
+  const current = Math.min(page, pages - 1);
+  const visible = found.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
 
   return (
-    <div>
-      <div className="flex items-center py-4">
-        <Input
-          placeholder="Search"
-          value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ""}
-          onChange={(event) =>
-            table.getColumn(searchKey)?.setFilterValue(event.target.value)
-          }
-          className="max-w-sm"
-        />
-      </div>
-      <div className="rounded-md border">
+    <div className="space-y-4">
+      <Input
+        type="search"
+        aria-label="Tìm kiếm"
+        placeholder="Tìm kiếm..."
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setPage(0);
+        }}
+        className="max-w-sm bg-white"
+      />
+      <div className={`${panel} overflow-hidden`}>
         <Table>
           <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead key={header.id}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                    </TableHead>
-                  );
-                })}
-              </TableRow>
-            ))}
+            <TableRow>
+              {columns.map((column) => (
+                <TableHead key={column.key}>{column.label}</TableHead>
+              ))}
+            </TableRow>
           </TableHeader>
           <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
+            {visible.length ? (
+              visible.map((row) => (
+                <TableRow key={row.id}>
+                  {columns.map((column) => (
+                    <TableCell key={column.key}>{column.render ? column.render(row) : value(row, column.key)}</TableCell>
                   ))}
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  No results.
+                <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+                  {needle ? "Không tìm thấy kết quả phù hợp" : "Chưa có dữ liệu"}
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-end space-x-2 py-4">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => table.previousPage()}
-          disabled={!table.getCanPreviousPage()}
-        >
-          Previous
+      <div className="flex items-center justify-end gap-2">
+        <span className="mr-2 text-sm text-muted-foreground">
+          {found.length} mục · Trang {current + 1}/{pages}
+        </span>
+        <Button variant="outline" size="sm" onClick={() => setPage(current - 1)} disabled={current === 0}>
+          Trước
         </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => table.nextPage()}
-          disabled={!table.getCanNextPage()}
-        >
-          Next
+        <Button variant="outline" size="sm" onClick={() => setPage(current + 1)} disabled={current >= pages - 1}>
+          Sau
         </Button>
       </div>
     </div>

@@ -1,29 +1,23 @@
 import prismadb from "@/lib/prismadb";
-import { SizeClient } from "./components/client";
-import { SizeColumn } from "./components/columns";
-import { format } from "date-fns";
-const SizePage = async () => {
-  const size = await prismadb.size.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
-  if (!size) {
-    return null;
-  }
+import { EntityList } from "@/admin/components/crud/entity-list";
+import { formatDate } from "@/admin/lib/format";
 
-  const formattedSize: SizeColumn[] = size.map((item) =>({
-    id: item.id,
-    value: item.value,  
-    createdAt: format(item.createdAt, "MMMM do, yyyy")
-  }))
+export default async function SizesPage() {
+  const items = await prismadb.size.findMany({ orderBy: { value: "asc" } });
   return (
-    <div className="flex">
-      <div className="flex-1 space-x-4 p-8 pt-6">
-        <SizeClient data={formattedSize}/>
-      </div>
-    </div>
+    <EntityList
+      title="Size"
+      description="Quản lý các size giày"
+      newHref="/dashboard/sizes/new"
+      columns={[{ key: "value", label: "Size" }, { key: "createdAt", label: "Ngày tạo" }]}
+      rows={items.map((item) => ({
+        id: item.id,
+        name: `Size ${item.value}`,
+        value: item.value,
+        createdAt: formatDate(item.createdAt),
+        editHref: `/dashboard/sizes/${item.id}`,
+        apiPath: `/api/sizes/${item.id}`,
+      }))}
+    />
   );
-};
-
-export default SizePage;
+}

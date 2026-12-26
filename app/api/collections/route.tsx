@@ -1,35 +1,23 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail, text } from "@/admin/lib/api-error";
 
 export const dynamic = "force-dynamic";
 
 export const POST = async (req: Request) => {
   try {
-    const body = await req.json();
-    const { name } = body;
-
-    if (!name) {
-      return new NextResponse("Name is required", { status: 400 });
-    }
-    const collection = await prismadb.collection.create({
-      data: {
-        name,
-      },
-    });
-    return NextResponse.json(collection);
+    const name = text((await req.json()).name);
+    if (!name) return fail("Vui lòng nhập tên bộ sưu tập");
+    return NextResponse.json(await prismadb.collection.create({ data: { name } }));
   } catch (error) {
-    console.log("[COLLECTION_POST]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[collection POST]", error, { unique: "Tên bộ sưu tập đã tồn tại" });
   }
 };
 
-export const GET = async (req: Request) => {
+export const GET = async () => {
   try {
-    const collections = await prismadb.collection.findMany();
-    return NextResponse.json(collections);
+    return NextResponse.json(await prismadb.collection.findMany());
   } catch (error) {
-    console.log(error);
-    console.log("[COLLECTION_GET]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[collection GET]", error);
   }
 };

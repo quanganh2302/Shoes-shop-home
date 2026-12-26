@@ -1,16 +1,13 @@
-"use client";
+import type { Metadata } from "next";
+import CartView from "@/components/checkout/cart-page";
 
-import { cn } from "@/lib/utils";
-import styles from "@/app/main.module.scss";
-import textStyle from "@/lib/styles";
-import UMayLike from "@/components/sections/u-may-like";
+export const metadata: Metadata = { title: "Giỏ hàng | Wonders Shop" };
 
-const CartPage = () => {
+export default function CartPage() {
   return (
-    <div className={""}>
-      <UMayLike className={cn(styles.layoutMargin)} />
-    </div>
+    <main className="container my-8 min-h-[50vh] sm:my-12">
+      <h1 className="mb-8 text-3xl font-bold">Giỏ hàng</h1>
+      <CartView />
+    </main>
   );
-};
-
-export default CartPage;
+}

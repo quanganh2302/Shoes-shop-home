@@ -1,29 +1,24 @@
+import { notFound } from "next/navigation";
 import prismadb from "@/lib/prismadb";
-import ProductCollectionForm from "./components/product-collection-form";
-const ProductCollectionPage = async ({
-  params,
-}: {
-  params: { productCollectionId: string };
-}) => {
-  const ProductCollection = await prismadb.productAndCollection.findUnique({
-    where: {
-      id: params.productCollectionId,
-    },
-  });
-  const products = await prismadb.product.findMany();
-  const collections = await prismadb.collection.findMany();
+import { EntityForm } from "@/admin/components/crud/entity-form";
+import { productOptions } from "@/admin/lib/options";
 
+export default async function ProductCollectionPage({ params }: { params: { productCollectionId: string } }) {
+  const isNew = params.productCollectionId === "new";
+  const item = isNew ? null : await prismadb.productAndCollection.findUnique({ where: { id: params.productCollectionId } });
+  if (!isNew && !item) notFound();
+  const collections = await prismadb.collection.findMany({ orderBy: { name: "asc" } });
   return (
-    <div className="flex-col">
-      <div className="flex-1 space-x-4 p-8">
-        <ProductCollectionForm
-          products={products}
-          collections={collections}
-          initialData={ProductCollection}
-        />
-      </div>
-    </div>
+    <EntityForm
+      title={item ? "Sửa liên kết bộ sưu tập" : "Thêm sản phẩm vào bộ sưu tập"}
+      isEdit={!!item}
+      fields={[
+        { name: "productId", label: "Sản phẩm", type: "select", required: true, options: await productOptions() },
+        { name: "collectionId", label: "Bộ sưu tập", type: "select", required: true, options: collections.map((c) => ({ value: c.id, label: c.name })) },
+      ]}
+      initial={{ productId: item?.productId ?? "", collectionId: item?.collectionId ?? "" }}
+      apiPath={item ? `/api/products-collections/${item.id}` : "/api/products-collections"}
+      listPath="/dashboard/products-collections"
+    />
   );
-};
-
-export default ProductCollectionPage;
+}

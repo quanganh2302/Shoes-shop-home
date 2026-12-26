@@ -1,18 +1,14 @@
-.style {
-  .contentBtn {
-    transition: all 0.3s;
+.quickAdd {
+  transition: opacity 0.3s;
+}
+
+// Chỉ ẩn thanh "Thêm nhanh" trên thiết bị có chuột; trên cảm ứng nó luôn hiện.
+@media (hover: hover) {
+  .card .quickAdd[data-mode="idle"] {
     opacity: 0;
   }
-  .addToWishlist {
-    transition: all 0.3s;
-    opacity: 0;
-  }
-  &:hover {
-    .contentBtn {
-      opacity: 1;
-    }
-    .addToWishlist {
-      opacity: 1;
-    }
+  .card:hover .quickAdd[data-mode="idle"],
+  .card:focus-within .quickAdd[data-mode="idle"] {
+    opacity: 1;
   }
 }

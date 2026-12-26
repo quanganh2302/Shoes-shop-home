@@ -1,73 +1,47 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import ProductCard from "./product-card/product-card";
 import { useEffect, useRef, useState } from "react";
-import { Product } from "@/types";
-import { getProducts } from "@/actions/products/product-service";
+import { cn } from "@/lib/utils";
+import { ShopProduct } from "@/lib/shop-types";
+import ProductCard from "./product-card/product-card";
 
 interface PinItemProps {
+  product: ShopProduct;
   className?: string;
 }
 
-const PinItem: React.FC<PinItemProps> = ({ className }) => {
+const PinItem: React.FC<PinItemProps> = ({ product, className }) => {
   const [open, setOpen] = useState(false);
-  const [products, setProduct] = useState<Product[] | null>();
-  const [loading, setLoading] = useState<boolean>(false);
-  const ref = useRef<any>(null);
-  const handleClose = (e: Event) => {
-    if (ref.current && !ref.current.contains(e.target as Node)) {
-      setOpen(false);
-    }
-    return;
-  };
+  const ref = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    const fetchProducts = async () => {
-      setProduct(null);
-      // const abortController = new AbortController();
-      try {
-        const response = await getProducts(setLoading);
-        setProduct(response.reverse());
-      } catch (error) {
-        console.log("Fetch aborted");
-      }
+    if (!open) return;
+    const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
     };
-    fetchProducts();
-  }, []);
-  useEffect(() => {
-    window.addEventListener("mousedown", handleClose);
-    return () => window.removeEventListener("mousedown", handleClose);
-  });
-  if (!products) {
-    return null;
-  }
+  }, [open]);
+
   return (
     <div
-      className={cn(
-        "flex items-center justify-center cursor-pointer transition-all duration-300 absolute top-1/3 left-[20%] pinPoint",
-        className
-      )}
+      ref={ref}
+      className={cn("pinPoint absolute left-[30%] top-1/3 z-20 flex items-center justify-center sm:left-[20%]", className)}
     >
-      <div className={cn("pinZoom")}></div>
-      <div
-        onClick={() => setOpen(true)}
-        className={cn(
-          " hover:opacity-80 w-8 h-8 bg-destructive rounded-full relative after:content-[''] after:bg-background after:absolute after:w-4 after:h-4 after:rounded-full after:top-1/4 after:right-1/4"
-        )}
-      ></div>
+      <div className="pinZoom pointer-events-none"></div>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-label={`Xem sản phẩm ${product.name}`}
+        className="relative h-8 w-8 rounded-full bg-destructive after:absolute after:right-1/4 after:top-1/4 after:h-4 after:w-4 after:rounded-full after:bg-background after:content-[''] hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      ></button>
 
-      <div
-        ref={ref}
-        className={cn(
-          "absolute bottom-16 -left-[84px] transition-all hidden pin-productCard ",
-          open ? "active" : ""
-        )}
-      >
-        <ProductCard
-          data={products[0]}
-          sizeBtn={8}
-          className="w-[200px] h-[300px]"
-        />
+      <div className={cn("pin-productCard absolute -left-[84px] bottom-16", open && "active")}>
+        <ProductCard product={product} compact className="w-[200px]" />
       </div>
     </div>
   );

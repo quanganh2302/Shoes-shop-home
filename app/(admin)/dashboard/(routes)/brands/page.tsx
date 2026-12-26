@@ -1,29 +1,22 @@
 import prismadb from "@/lib/prismadb";
-import { BrandClient } from "./components/client";
-import { BrandColumn } from "./components/columns";
-import { format } from "date-fns";
-const BrandPage = async () => {
-  const brands = await prismadb.brand.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
-  if (!brands) {
-    return null;
-  }
+import { EntityList } from "@/admin/components/crud/entity-list";
+import { formatDate } from "@/admin/lib/format";
 
-  const formattedBrand: BrandColumn[] = brands.map((item) => ({
-    id: item.id,
-    name: item.name,
-    createdAt: format(item.createdAt, "MMMM do, yyyy"),
-  }));
+export default async function ListPage() {
+  const items = await prismadb.brand.findMany({ orderBy: { createdAt: "desc" } });
   return (
-    <div className="flex">
-      <div className="flex-1 space-x-4 p-8 pt-6">
-        <BrandClient data={formattedBrand} />
-      </div>
-    </div>
+    <EntityList
+      title="Thương hiệu"
+      description="Quản lý các thương hiệu giày"
+      newHref="/dashboard/brands/new"
+      columns={[{ key: "name", label: "Tên thương hiệu" }, { key: "createdAt", label: "Ngày tạo" }]}
+      rows={items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        createdAt: formatDate(item.createdAt),
+        editHref: `/dashboard/brands/${item.id}`,
+        apiPath: `/api/brands/${item.id}`,
+      }))}
+    />
   );
-};
-
-export default BrandPage;
+}

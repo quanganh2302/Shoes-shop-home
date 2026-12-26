@@ -1,36 +1,23 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail, text } from "@/admin/lib/api-error";
 
 export const dynamic = "force-dynamic";
 
 export const POST = async (req: Request) => {
   try {
-    const body = await req.json();
-    const { name } = body;
-
-    if (!name) {
-      return new NextResponse("Name is required", { status: 400 });
-    }
-
-    const style = await prismadb.style.create({
-      data: {
-        name,
-      },
-    });
-    return NextResponse.json(style);
+    const name = text((await req.json()).name);
+    if (!name) return fail("Vui lòng nhập tên kiểu dáng");
+    return NextResponse.json(await prismadb.style.create({ data: { name } }));
   } catch (error) {
-    console.log("[STYLE_POST]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[style POST]", error, { unique: "Tên kiểu dáng đã tồn tại" });
   }
 };
 
-export const GET = async (req: Request) => {
+export const GET = async () => {
   try {
-    const styles = await prismadb.style.findMany();
-    return NextResponse.json(styles);
+    return NextResponse.json(await prismadb.style.findMany());
   } catch (error) {
-    console.log(error);
-    console.log("[STYLE_GET]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[style GET]", error);
   }
 };

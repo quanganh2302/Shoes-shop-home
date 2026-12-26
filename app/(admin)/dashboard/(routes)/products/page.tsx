@@ -1,37 +1,27 @@
-import { ProductClient } from "./components/client";
 import prismadb from "@/lib/prismadb";
-import { format } from "date-fns";
-import { formatterPrice, createNumberFormatter } from "@/lib/utils";
-import { ProductColumn } from "./components/columns";
-const ProductPage = async () => {
+import { formatVnd } from "@/lib/format";
+import { ProductList } from "@/admin/components/products/product-list";
+
+export default async function ProductsPage() {
   const products = await prismadb.product.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
+    include: { Color: true, category: true, productItem: { select: { qty_in_stoke: true } } },
+    orderBy: { createdAt: "desc" },
   });
-
-  if (!products) {
-    return null;
-  }
-  const formattedProduct: ProductColumn[] = products.map((item) => ({
-    id: item.id,
-    name: item.name,
-    qty_in_stoke: item.qty_in_stoke
-      ? createNumberFormatter(10).format(item.qty_in_stoke.toNumber())
-      : null,
-    price: formatterPrice.format(item.price.toNumber()),
-    isFeatured: item.isFeatured,
-    isArchived: item.isArchived,
-    createdAt: format(item.createdAt, "MMMM do, yyyy"),
-  }));
-
   return (
-    <div className="flex-col">
-      <div className="flex-1 space-y-4 p-8 pt-6">
-        <ProductClient data={formattedProduct} />
-      </div>
-    </div>
+    <ProductList
+      rows={products.map((p) => ({
+        id: p.id,
+        name: p.name,
+        image: p.avatarURL,
+        color: p.Color.name,
+        colorValue: p.Color.value,
+        sku: p.SKU,
+        stock: p.productItem.reduce((sum, item) => sum + Number(item.qty_in_stoke), 0),
+        price: formatVnd(Number(p.price)),
+        category: p.category.name,
+        isFeatured: p.isFeatured,
+        isArchived: p.isArchived,
+      }))}
+    />
   );
-};
-
-export default ProductPage;
+}

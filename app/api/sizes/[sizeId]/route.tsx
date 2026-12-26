@@ -1,48 +1,23 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail, text } from "@/admin/lib/api-error";
 
-export const PATCH = async (
-  req: Request,
-  { params }: { params: { sizeId: string } }
-) => {
+type Context = { params: { sizeId: string } };
+
+export const PATCH = async (req: Request, { params }: Context) => {
   try {
-    const body = await req.json();
-    const { value } = body;
-    if (!value) {
-      return new NextResponse("Size value is required", { status: 400 });
-    }
-    if (!params.sizeId) {
-      return new NextResponse("size id is required", { status: 400 });
-    }
-    const size = await prismadb.size.updateMany({
-      where: {
-        id: params.sizeId,
-      },
-      data: {
-        value,
-      },
-    });
-    return NextResponse.json(size);
+    const value = text((await req.json()).value);
+    if (!value) return fail("Vui lòng nhập size");
+    return NextResponse.json(await prismadb.size.update({ where: { id: params.sizeId }, data: { value } }));
   } catch (error) {
-    console.log("[SIZE_PATCH]", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[SIZE_PATCH]", error, { unique: "Size này đã tồn tại" });
   }
 };
 
-export const DELETE = async (
-  req: Request,
-  { params }: { params: { sizeId: string } }
-) => {
+export const DELETE = async (_req: Request, { params }: Context) => {
   try {
-    if (!params.sizeId) {
-      return new NextResponse("size id is required", { status: 401 });
-    }
-    const size = await prismadb.size.delete({
-      where: { id: params.sizeId },
-    });
-    return NextResponse.json(size);
+    return NextResponse.json(await prismadb.size.delete({ where: { id: params.sizeId } }));
   } catch (error) {
-    console.log("SIZE_DELETE", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[SIZE_DELETE]", error, { inUse: "Không thể xoá: size này đang có tồn kho" });
   }
 };

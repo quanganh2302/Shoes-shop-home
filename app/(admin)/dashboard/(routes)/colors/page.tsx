@@ -1,30 +1,27 @@
 import prismadb from "@/lib/prismadb";
-import { ColorClient } from "./components/client";
-import { ColorColumn } from "./components/columns";
-import { format } from "date-fns";
-const ColorPage = async () => {
-  const colors = await prismadb.color.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
-  if (!colors) {
-    return null;
-  }
+import { EntityList } from "@/admin/components/crud/entity-list";
+import { formatDate } from "@/admin/lib/format";
 
-  const formattedColor: ColorColumn[] = colors.map((item) => ({
-    id: item.id,
-    name: item.name,
-    value: item.value,
-    createdAt: format(item.createdAt, "MMMM do, yyyy"),
-  }));
+export default async function ColorsPage() {
+  const items = await prismadb.color.findMany({ orderBy: { createdAt: "desc" } });
   return (
-    <div className="flex">
-      <div className="flex-1 space-x-4 p-8 pt-6">
-        <ColorClient data={formattedColor} />
-      </div>
-    </div>
+    <EntityList
+      title="Màu sắc"
+      description="Quản lý các màu của giày"
+      newHref="/dashboard/colors/new"
+      columns={[
+        { key: "name", label: "Tên màu" },
+        { key: "value", label: "Mã màu", type: "color" },
+        { key: "createdAt", label: "Ngày tạo" },
+      ]}
+      rows={items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        value: item.value,
+        createdAt: formatDate(item.createdAt),
+        editHref: `/dashboard/colors/${item.id}`,
+        apiPath: `/api/colors/${item.id}`,
+      }))}
+    />
   );
-};
-
-export default ColorPage;
+}

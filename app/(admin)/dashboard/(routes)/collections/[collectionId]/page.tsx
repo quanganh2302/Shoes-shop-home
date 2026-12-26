@@ -1,18 +1,19 @@
+import { notFound } from "next/navigation";
 import prismadb from "@/lib/prismadb";
-import CollectionForm from "./components/collection-form";
-const CollectionPage = async ({ params }: { params: { collectionId: string } }) => {
-  const collection = await prismadb.collection.findUnique({
-    where: {
-      id: params.collectionId,
-    },
-  });
-  return (
-    <div className="flex-col">
-      <div className="flex-1 space-x-4 p-8">
-        <CollectionForm  initialData={collection} />
-      </div>
-    </div>
-  );
-};
+import { EntityForm } from "@/admin/components/crud/entity-form";
 
-export default CollectionPage;
+export default async function EditPage({ params }: { params: { collectionId: string } }) {
+  const isNew = params.collectionId === "new";
+  const item = isNew ? null : await prismadb.collection.findUnique({ where: { id: params.collectionId } });
+  if (!isNew && !item) notFound();
+  return (
+    <EntityForm
+      title={item ? "Sửa bộ sưu tập" : "Thêm bộ sưu tập"}
+      isEdit={!!item}
+      fields={[{ name: "name", label: "Tên bộ sưu tập", required: true }]}
+      initial={{ name: item?.name ?? "" }}
+      apiPath={item ? `/api/collections/${item.id}` : "/api/collections"}
+      listPath="/dashboard/collections"
+    />
+  );
+}

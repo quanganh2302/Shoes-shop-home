@@ -1,210 +1,186 @@
 {
- "aero-run": [
-  {
-   "color": "den",
-   "images": [
-    "/images/products/aero-run-den-1.webp",
-    "/images/products/aero-run-den-2.webp",
-    "/images/products/aero-run-den-3.webp"
-   ]
-  },
-  {
-   "color": "trang",
-   "images": [
-    "/images/products/aero-run-trang-1.webp",
-    "/images/products/aero-run-trang-2.webp",
-    "/images/products/aero-run-trang-3.webp"
-   ]
-  },
-  {
-   "color": "do",
-   "images": [
-    "/images/products/aero-run-do-1.webp",
-    "/images/products/aero-run-do-2.webp",
-    "/images/products/aero-run-do-3.webp"
-   ]
-  }
- ],
- "street-low": [
-  {
-   "color": "den",
-   "images": [
-    "/images/products/street-low-den-1.webp",
-    "/images/products/street-low-den-2.webp",
-    "/images/products/street-low-den-3.webp"
-   ]
-  },
-  {
-   "color": "trang",
-   "images": [
-    "/images/products/street-low-trang-1.webp",
-    "/images/products/street-low-trang-2.webp",
-    "/images/products/street-low-trang-3.webp"
-   ]
-  },
-  {
-   "color": "do",
-   "images": [
-    "/images/products/street-low-do-1.webp",
-    "/images/products/street-low-do-2.webp",
-    "/images/products/street-low-do-3.webp"
-   ]
-  }
- ],
- "trail-peak": [
-  {
-   "color": "den",
-   "images": [
-    "/images/products/trail-peak-den-1.webp",
-    "/images/products/trail-peak-den-2.webp",
-    "/images/products/trail-peak-den-3.webp"
-   ]
-  },
-  {
-   "color": "trang",
-   "images": [
-    "/images/products/trail-peak-trang-1.webp",
-    "/images/products/trail-peak-trang-2.webp",
-    "/images/products/trail-peak-trang-3.webp"
-   ]
-  },
-  {
-   "color": "do",
-   "images": [
-    "/images/products/trail-peak-do-1.webp",
-    "/images/products/trail-peak-do-2.webp",
-    "/images/products/trail-peak-do-3.webp"
-   ]
-  }
- ],
- "luna-walk": [
-  {
-   "color": "den",
-   "images": [
-    "/images/products/luna-walk-den-1.webp",
-    "/images/products/luna-walk-den-2.webp",
-    "/images/products/luna-walk-den-3.webp"
-   ]
-  },
-  {
-   "color": "trang",
-   "images": [
-    "/images/products/luna-walk-trang-1.webp",
-    "/images/products/luna-walk-trang-2.webp",
-    "/images/products/luna-walk-trang-3.webp"
-   ]
-  },
-  {
-   "color": "do",
-   "images": [
-    "/images/products/luna-walk-do-1.webp",
-    "/images/products/luna-walk-do-2.webp",
-    "/images/products/luna-walk-do-3.webp"
-   ]
-  }
- ],
- "breeze-run": [
-  {
-   "color": "den",
-   "images": [
-    "/images/products/breeze-run-den-1.webp",
-    "/images/products/breeze-run-den-2.webp",
-    "/images/products/breeze-run-den-3.webp"
-   ]
-  },
-  {
-   "color": "trang",
-   "images": [
-    "/images/products/breeze-run-trang-1.webp",
-    "/images/products/breeze-run-trang-2.webp",
-    "/images/products/breeze-run-trang-3.webp"
-   ]
-  },
-  {
-   "color": "do",
-   "images": [
-    "/images/products/breeze-run-do-1.webp",
-    "/images/products/breeze-run-do-2.webp",
-    "/images/products/breeze-run-do-3.webp"
-   ]
-  }
- ],
- "court-classic": [
-  {
-   "color": "den",
-   "images": [
-    "/images/products/court-classic-den-1.webp",
-    "/images/products/court-classic-den-2.webp",
-    "/images/products/court-classic-den-3.webp"
-   ]
-  },
-  {
-   "color": "trang",
-   "images": [
-    "/images/products/court-classic-trang-1.webp",
-    "/images/products/court-classic-trang-2.webp",
-    "/images/products/court-classic-trang-3.webp"
-   ]
-  },
-  {
-   "color": "do",
-   "images": [
-    "/images/products/court-classic-do-1.webp",
-    "/images/products/court-classic-do-2.webp",
-    "/images/products/court-classic-do-3.webp"
-   ]
-  }
- ],
- "mini-jump": [
-  {
-   "color": "den",
-   "images": [
-    "/images/products/mini-jump-den-1.webp",
-    "/images/products/mini-jump-den-2.webp",
-    "/images/products/mini-jump-den-3.webp"
-   ]
-  },
-  {
-   "color": "trang",
-   "images": [
-    "/images/products/mini-jump-trang-1.webp",
-    "/images/products/mini-jump-trang-2.webp",
-    "/images/products/mini-jump-trang-3.webp"
-   ]
-  },
-  {
-   "color": "do",
-   "images": [
-    "/images/products/mini-jump-do-1.webp",
-    "/images/products/mini-jump-do-2.webp",
-    "/images/products/mini-jump-do-3.webp"
-   ]
-  }
- ],
- "kiddo-flex": [
-  {
-   "color": "den",
-   "images": [
-    "/images/products/kiddo-flex-den-1.webp",
-    "/images/products/kiddo-flex-den-2.webp",
-    "/images/products/kiddo-flex-den-3.webp"
-   ]
-  },
-  {
-   "color": "trang",
-   "images": [
-    "/images/products/kiddo-flex-trang-1.webp",
-    "/images/products/kiddo-flex-trang-2.webp",
-    "/images/products/kiddo-flex-trang-3.webp"
-   ]
-  },
-  {
-   "color": "do",
-   "images": [
-    "/images/products/kiddo-flex-do-1.webp",
-    "/images/products/kiddo-flex-do-2.webp",
-    "/images/products/kiddo-flex-do-3.webp"
-   ]
-  }
- ]
+  "aero-run": [
+    {
+      "color": "trang",
+      "images": [
+        "/images/products/aero-run-trang-1.webp",
+        "/images/products/aero-run-trang-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-duong",
+      "images": [
+        "/images/products/aero-run-xanh-duong-1.webp",
+        "/images/products/aero-run-xanh-duong-2.webp"
+      ]
+    },
+    {
+      "color": "do",
+      "images": [
+        "/images/products/aero-run-do-1.webp",
+        "/images/products/aero-run-do-2.webp"
+      ]
+    }
+  ],
+  "street-low": [
+    {
+      "color": "do",
+      "images": [
+        "/images/products/street-low-do-1.webp",
+        "/images/products/street-low-do-2.webp"
+      ]
+    },
+    {
+      "color": "den",
+      "images": [
+        "/images/products/street-low-den-1.webp",
+        "/images/products/street-low-den-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-duong",
+      "images": [
+        "/images/products/street-low-xanh-duong-1.webp",
+        "/images/products/street-low-xanh-duong-2.webp"
+      ]
+    }
+  ],
+  "trail-peak": [
+    {
+      "color": "nau",
+      "images": [
+        "/images/products/trail-peak-nau-1.webp",
+        "/images/products/trail-peak-nau-2.webp"
+      ]
+    },
+    {
+      "color": "den",
+      "images": [
+        "/images/products/trail-peak-den-1.webp",
+        "/images/products/trail-peak-den-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-la",
+      "images": [
+        "/images/products/trail-peak-xanh-la-1.webp",
+        "/images/products/trail-peak-xanh-la-2.webp"
+      ]
+    }
+  ],
+  "luna-walk": [
+    {
+      "color": "hong",
+      "images": [
+        "/images/products/luna-walk-hong-2.webp",
+        "/images/products/luna-walk-hong-1.webp"
+      ]
+    },
+    {
+      "color": "tim",
+      "images": [
+        "/images/products/luna-walk-tim-2.webp",
+        "/images/products/luna-walk-tim-1.webp"
+      ]
+    },
+    {
+      "color": "xam",
+      "images": [
+        "/images/products/luna-walk-xam-2.webp",
+        "/images/products/luna-walk-xam-1.webp"
+      ]
+    }
+  ],
+  "breeze-run": [
+    {
+      "color": "trang",
+      "images": [
+        "/images/products/breeze-run-trang-1.webp",
+        "/images/products/breeze-run-trang-2.webp"
+      ]
+    },
+    {
+      "color": "hong",
+      "images": [
+        "/images/products/breeze-run-hong-1.webp",
+        "/images/products/breeze-run-hong-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-duong",
+      "images": [
+        "/images/products/breeze-run-xanh-duong-1.webp",
+        "/images/products/breeze-run-xanh-duong-2.webp"
+      ]
+    }
+  ],
+  "court-classic": [
+    {
+      "color": "trang",
+      "images": [
+        "/images/products/court-classic-trang-1.webp",
+        "/images/products/court-classic-trang-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-duong",
+      "images": [
+        "/images/products/court-classic-xanh-duong-1.webp",
+        "/images/products/court-classic-xanh-duong-2.webp"
+      ]
+    },
+    {
+      "color": "den",
+      "images": [
+        "/images/products/court-classic-den-1.webp",
+        "/images/products/court-classic-den-2.webp"
+      ]
+    }
+  ],
+  "mini-jump": [
+    {
+      "color": "xam",
+      "images": [
+        "/images/products/mini-jump-xam-1.webp",
+        "/images/products/mini-jump-xam-2.webp"
+      ]
+    },
+    {
+      "color": "do",
+      "images": [
+        "/images/products/mini-jump-do-1.webp",
+        "/images/products/mini-jump-do-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-duong",
+      "images": [
+        "/images/products/mini-jump-xanh-duong-1.webp",
+        "/images/products/mini-jump-xanh-duong-2.webp"
+      ]
+    }
+  ],
+  "kiddo-flex": [
+    {
+      "color": "vang",
+      "images": [
+        "/images/products/kiddo-flex-vang-1.webp",
+        "/images/products/kiddo-flex-vang-2.webp"
+      ]
+    },
+    {
+      "color": "hong",
+      "images": [
+        "/images/products/kiddo-flex-hong-1.webp",
+        "/images/products/kiddo-flex-hong-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-la",
+      "images": [
+        "/images/products/kiddo-flex-xanh-la-1.webp",
+        "/images/products/kiddo-flex-xanh-la-2.webp"
+      ]
+    }
+  ]
 }

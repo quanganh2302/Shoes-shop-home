@@ -1,71 +1,39 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
 import { slugify } from "@/lib/format";
+import { apiError, fail, text } from "@/admin/lib/api-error";
 
 export const dynamic = "force-dynamic";
 
-export const PATCH = async (
-  req: Request,
-  { params }: { params: { categoryId: string } }
-) => {
+type Context = { params: { categoryId: string } };
+
+export const PATCH = async (req: Request, { params }: Context) => {
   try {
     const body = await req.json();
-    const { name, genderName } = body;
-    if (!name) {
-      return new NextResponse("Category name is required", { status: 401 });
-    }
-    if (!genderName) {
-      return new NextResponse("Gender name is required", { status: 401 });
-    }
-    if (!params.categoryId) {
-      return new NextResponse("Category id is required", { status: 401 });
-    }
-    const category = await prismadb.category.update({
-      where: {
-        id: params.categoryId,
-      },
-      data: {
-        name,
-        genderName,
-        slug: slugify(name),
-      },
-    });
-    return NextResponse.json(category);
+    const name = text(body.name);
+    const genderName = text(body.genderName);
+    if (!name) return fail("Vui lòng nhập tên danh mục");
+    if (!genderName) return fail("Vui lòng chọn giới tính");
+    return NextResponse.json(
+      await prismadb.category.update({ where: { id: params.categoryId }, data: { name, genderName, slug: slugify(name) } })
+    );
   } catch (error) {
-    console.log(error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[CATEGORY_PATCH]", error, { unique: "Tên danh mục đã tồn tại" });
   }
 };
 
-export const DELETE = async (
-  req: Request,
-  { params }: { params: { categoryId: string } }
-) => {
+export const DELETE = async (_req: Request, { params }: Context) => {
   try {
-    if (!params.categoryId) {
-      return new NextResponse("Category id is required", { status: 401 });
-    }
-    const category = await prismadb.category.delete({
-      where: { id: params.categoryId },
-    });
-    return NextResponse.json(category);
+    return NextResponse.json(await prismadb.category.delete({ where: { id: params.categoryId } }));
   } catch (error) {
-    console.log("DELETE_CATEGORY", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[CATEGORY_DELETE]", error, { inUse: "Không thể xoá: còn sản phẩm thuộc danh mục này" });
   }
 };
 
-export const GET = async (
-  req: Request,
-  { params }: { params: { categoryId: string } }
-) => {
+export const GET = async (_req: Request, { params }: Context) => {
   try {
-    const category = await prismadb.category.findUnique({
-      where: { id: params.categoryId },
-    });
-    return NextResponse.json(category);
+    return NextResponse.json(await prismadb.category.findUnique({ where: { id: params.categoryId } }));
   } catch (error) {
-    console.log(error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[CATEGORY_GET]", error);
   }
 };

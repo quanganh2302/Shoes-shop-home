@@ -1,39 +1,24 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError } from "@/admin/lib/api-error";
+import { linkInput } from "@/admin/lib/link-input";
 
 export const dynamic = "force-dynamic";
 
 export const POST = async (req: Request) => {
   try {
-    const body = await req.json();
-    const { productId, collectionId } = body;
-
-    if (!productId) {
-      return new NextResponse("Product id is required", { status: 401 });
-    }
-    if (!collectionId) {
-      return new NextResponse("Collection id is required", { status: 401 });
-    }
-    const res = await prismadb.productAndCollection.create({
-      data: {
-        productId,
-        collectionId,
-      },
-    });
-    return NextResponse.json(res);
+    const data = await linkInput(await req.json());
+    if (data instanceof NextResponse) return data;
+    return NextResponse.json(await prismadb.productAndCollection.create({ data }));
   } catch (error) {
-    console.log("[PRODUCT_COLLECTION_POST]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[PRODUCT_COLLECTION_POST]", error);
   }
 };
 
-export const GET = async (req: Request) => {
+export const GET = async () => {
   try {
-    const res = await prismadb.productAndCollection.findMany();
-    return NextResponse.json(res);
+    return NextResponse.json(await prismadb.productAndCollection.findMany());
   } catch (error) {
-    console.log(error);
-    console.log("[PRODUCT_COLLECTION_GET]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[PRODUCT_COLLECTION_GET]", error);
   }
 };

@@ -1,29 +1,22 @@
 import prismadb from "@/lib/prismadb";
-import { CollectionClient } from "./components/client";
-import { CollectionColumn } from "./components/columns";
-import { format } from "date-fns";
-const CollectionPage = async () => {
-  const collections = await prismadb.collection.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
-  if (!collections) {
-    return null;
-  }
+import { EntityList } from "@/admin/components/crud/entity-list";
+import { formatDate } from "@/admin/lib/format";
 
-  const formattedCollection: CollectionColumn[] = collections.map((item) =>({
-    id: item.id,
-    name: item.name,  
-    createdAt: format(item.createdAt, "MMMM do, yyyy")
-  }))
+export default async function ListPage() {
+  const items = await prismadb.collection.findMany({ orderBy: { createdAt: "desc" } });
   return (
-    <div className="flex">
-      <div className="flex-1 space-x-4 p-8 pt-6">
-        <CollectionClient data={formattedCollection}/>
-      </div>
-    </div>
+    <EntityList
+      title="Bộ sưu tập"
+      description="Quản lý các bộ sưu tập hiển thị ở cửa hàng"
+      newHref="/dashboard/collections/new"
+      columns={[{ key: "name", label: "Tên bộ sưu tập" }, { key: "createdAt", label: "Ngày tạo" }]}
+      rows={items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        createdAt: formatDate(item.createdAt),
+        editHref: `/dashboard/collections/${item.id}`,
+        apiPath: `/api/collections/${item.id}`,
+      }))}
+    />
   );
-};
-
-export default CollectionPage;
+}

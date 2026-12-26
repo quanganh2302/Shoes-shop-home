@@ -1,49 +1,23 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail, text } from "@/admin/lib/api-error";
 
-export const PATCH = async (
-  req: Request,
-  { params }: { params: { brandId: string } }
-) => {
+type Context = { params: { brandId: string } };
+
+export const PATCH = async (req: Request, { params }: Context) => {
   try {
-    const body = await req.json();
-    const { name } = body;
-    if (!name) {
-      return new NextResponse("Brand name is required", { status: 400 });
-    }
-
-    if (!params.brandId) {
-      return new NextResponse("Brand id is required", { status: 400 });
-    }
-    const brand = await prismadb.brand.updateMany({
-      where: {
-        id: params.brandId,
-      },
-      data: {
-        name,
-      },
-    });
-    return NextResponse.json(brand);
+    const name = text((await req.json()).name);
+    if (!name) return fail("Vui lòng nhập tên thương hiệu");
+    return NextResponse.json(await prismadb.brand.update({ where: { id: params.brandId }, data: { name } }));
   } catch (error) {
-    console.log("[brand_PATCH]", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[brand PATCH]", error, { unique: "Tên thương hiệu đã tồn tại" });
   }
 };
 
-export const DELETE = async (
-  req: Request,
-  { params }: { params: { brandId: string } }
-) => {
+export const DELETE = async (_req: Request, { params }: Context) => {
   try {
-    if (!params.brandId) {
-      return new NextResponse("Brand id is required", { status: 401 });
-    }
-    const brand = await prismadb.brand.delete({
-      where: { id: params.brandId },
-    });
-    return NextResponse.json(brand);
+    return NextResponse.json(await prismadb.brand.delete({ where: { id: params.brandId } }));
   } catch (error) {
-    console.log("BRAND_DELETE", error);
-    return new NextResponse("Internal error", { status: 500 });
+    return apiError("[brand DELETE]", error, { inUse: "Không thể xoá: còn sản phẩm thuộc thương hiệu này" });
   }
 };

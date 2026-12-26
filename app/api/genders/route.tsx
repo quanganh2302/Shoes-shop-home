@@ -1,35 +1,23 @@
-import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import prismadb from "@/lib/prismadb";
+import { apiError, fail, text } from "@/admin/lib/api-error";
 
 export const dynamic = "force-dynamic";
 
 export const POST = async (req: Request) => {
   try {
-    const body = await req.json();
-    const { name } = body;
-
-    if (!name) {
-      return new NextResponse("Name is required", { status: 400 });
-    }
-    const gender = await prismadb.gender.create({
-      data: {
-        name,
-      },
-    });
-    return NextResponse.json(gender);
+    const name = text((await req.json()).name);
+    if (!name) return fail("Vui lòng nhập tên giới tính");
+    return NextResponse.json(await prismadb.gender.create({ data: { name } }));
   } catch (error) {
-    console.log("[GENDER_POST]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[gender POST]", error, { unique: "Tên giới tính đã tồn tại" });
   }
 };
 
-export const GET = async (req: Request) => {
+export const GET = async () => {
   try {
-    const genders = await prismadb.gender.findMany();
-    return NextResponse.json(genders);
+    return NextResponse.json(await prismadb.gender.findMany());
   } catch (error) {
-    console.log(error);
-    console.log("[GENDER_GET]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return apiError("[gender GET]", error);
   }
 };
