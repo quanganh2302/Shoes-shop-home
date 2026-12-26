@@ -71,7 +71,7 @@ const SearchBox = ({ className, autoFocus, onDone }: Props) => {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          placeholder="Bạn đang tìm giày gì?"
+          placeholder="Tìm kiếm sản phẩm"
           aria-label="Tìm sản phẩm"
           className="grow min-w-0 bg-transparent px-3 py-2 font-futura text-base outline-none"
         />
@@ -91,7 +91,7 @@ const SearchBox = ({ className, autoFocus, onDone }: Props) => {
               </span>
             </Link>
           ))}
-          {found.products.length === 0 && <p className="p-3 font-futura text-sm text-gray">Không có sản phẩm phù hợp.</p>}
+          {found.products.length === 0 && <p className="p-3 font-futura text-sm text-gray">Không tìm thấy sản phẩm phù hợp.</p>}
         </div>
       )}
     </form>

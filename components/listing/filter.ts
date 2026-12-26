@@ -4,9 +4,9 @@ import { ShopProduct } from "@/lib/shop-types";
 export const SORTS = [
   { value: "newest", label: "Mới nhất" },
   { value: "featured", label: "Nổi bật" },
-  { value: "price-asc", label: "Giá tăng dần" },
-  { value: "price-desc", label: "Giá giảm dần" },
-  { value: "discount", label: "Giảm giá nhiều" },
+  { value: "price-asc", label: "Giá: Thấp đến cao" },
+  { value: "price-desc", label: "Giá: Cao đến thấp" },
+  { value: "discount", label: "Giảm giá nhiều nhất" },
 ] as const;
 
 export type SortKey = (typeof SORTS)[number]["value"];

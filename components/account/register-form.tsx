@@ -14,11 +14,11 @@ import { api } from "@/lib/http";
 const schema = z
   .object({
     name: z.string().trim().min(2, "Vui lòng nhập họ tên").max(80, "Họ tên tối đa 80 ký tự"),
-    email: z.string().trim().email("Email chưa đúng").max(120, "Email tối đa 120 ký tự"),
+    email: z.string().trim().email("Email không hợp lệ").max(120, "Email tối đa 120 ký tự"),
     password: z.string().min(8, "Mật khẩu cần ít nhất 8 ký tự").max(72, "Mật khẩu tối đa 72 ký tự"),
     confirm: z.string().min(1, "Vui lòng nhập lại mật khẩu"),
   })
-  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Mật khẩu nhập lại chưa khớp" });
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Mật khẩu nhập lại không khớp" });
 type Values = z.infer<typeof schema>;
 
 const RegisterForm = () => {

@@ -142,9 +142,9 @@ const ProductListing = ({ title, products, categories, breadcrumb }: Props) => {
         </div>
       ) : (
         <div className="text-center py-20">
-          <p className="font-futura text-xl font-semibold">Chưa tìm thấy đôi giày phù hợp</p>
+          <p className="font-futura text-xl font-semibold">Không tìm thấy sản phẩm phù hợp</p>
           <p className="font-futura text-gray mt-2">
-            {products.length ? "Thử bỏ bớt vài điều kiện lọc nhé." : "Hãy thử từ khoá khác hoặc xem toàn bộ sản phẩm."}
+            {products.length ? "Vui lòng bỏ bớt điều kiện lọc." : "Vui lòng thử từ khoá khác hoặc xem tất cả sản phẩm."}
           </p>
           <div className="mt-6">
             {products.length ? (

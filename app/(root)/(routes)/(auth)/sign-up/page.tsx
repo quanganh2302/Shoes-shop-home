@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Đăng ký | Wonders Shop" };
 
 export default function SignUpPage() {
   return (
-    <AuthShell title="Tạo tài khoản">
+    <AuthShell title="Đăng ký tài khoản">
       <RegisterForm />
     </AuthShell>
   );

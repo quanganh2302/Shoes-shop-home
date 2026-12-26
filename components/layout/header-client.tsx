@@ -17,7 +17,7 @@ interface Props {
 }
 
 const NAV: { label: string; href: string; gender?: string }[] = [
-  { label: "Hàng mới", href: "/hang-moi" },
+  { label: "Hàng mới về", href: "/hang-moi" },
   { label: "Nam", href: "/nam", gender: "Nam" },
   { label: "Nữ", href: "/nu", gender: "Nữ" },
   { label: "Trẻ em", href: "/tre-em", gender: "Trẻ em" },
@@ -167,8 +167,8 @@ const HeaderClient = ({ categories }: Props) => {
               [wishes ? `Yêu thích (${wishes})` : "Yêu thích", "/wishlist"],
               ["Tài khoản", "/account"],
               ["Tra cứu đơn hàng", "/order-lookup"],
-              ["Cẩm nang giày", "/blogs"],
-              ["Về chúng tôi", "/about-us"],
+              ["Tin tức", "/blogs"],
+              ["Giới thiệu", "/about-us"],
             ].map(([label, href]) => (
               <Link key={href} href={href} onClick={close} className="block uppercase font-futura font-semibold text-base px-4 py-4 border-b border-borderLine">
                 {label}

@@ -6,15 +6,15 @@ const COLUMNS = [
   {
     title: "Mua sắm",
     links: [
-      ["Hàng mới", "/hang-moi"], ["Giày nam", "/nam"], ["Giày nữ", "/nu"], ["Giày trẻ em", "/tre-em"],
+      ["Hàng mới về", "/hang-moi"], ["Giày nam", "/nam"], ["Giày nữ", "/nu"], ["Giày trẻ em", "/tre-em"],
       ["Khuyến mãi", "/khuyen-mai"], ["Tất cả sản phẩm", "/tat-ca"],
     ],
   },
   {
-    title: "Hỗ trợ",
+    title: "Hỗ trợ khách hàng",
     links: [["Tra cứu đơn hàng", "/order-lookup"], ["Tài khoản", "/account"], ["Yêu thích", "/wishlist"], ["Giỏ hàng", "/cart"]],
   },
-  { title: "Wonders", links: [["Về chúng tôi", "/about-us"], ["Cẩm nang giày", "/blogs"]] },
+  { title: "Wonders", links: [["Giới thiệu", "/about-us"], ["Tin tức", "/blogs"]] },
 ];
 
 const Footer = ({ className }: { className?: string }) => (
@@ -22,8 +22,8 @@ const Footer = ({ className }: { className?: string }) => (
     <div className="container py-14 grid gap-10 lg:grid-cols-[2fr_1fr_1fr_1fr] md:grid-cols-3">
       <div className="md:col-span-3 lg:col-span-1">
         <p className="font-logo text-4xl font-bold tracking-widest text-white">Wonders</p>
-        <p className="font-futura font-semibold text-white mt-4">Nhận tin mới</p>
-        <p className="font-futura text-sm mt-1">Đăng ký để biết sớm về hàng mới và ưu đãi.</p>
+        <p className="font-futura font-semibold text-white mt-4">Đăng ký nhận tin</p>
+        <p className="font-futura text-sm mt-1">Nhận thông tin về hàng mới và chương trình ưu đãi.</p>
         <NewsletterForm />
         <p className="font-futura text-sm mt-4">Cửa hàng minh hoạ: không có địa chỉ hay số điện thoại thật.</p>
       </div>

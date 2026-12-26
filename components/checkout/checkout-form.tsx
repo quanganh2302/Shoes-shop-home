@@ -20,7 +20,7 @@ import { cartSubtotal, useCart, useHydrated } from "@/store/cart";
 const schema = z.object({
   customerName: z.string().trim().min(2, "Vui lòng nhập họ tên").max(80, "Họ tên tối đa 80 ký tự"),
   phone: z.string().trim().regex(/^0\d{9}$/, "Số điện thoại gồm 10 số, bắt đầu bằng 0"),
-  email: z.union([z.literal(""), z.string().trim().email("Email chưa đúng").max(120, "Email tối đa 120 ký tự")]),
+  email: z.union([z.literal(""), z.string().trim().email("Email không hợp lệ").max(120, "Email tối đa 120 ký tự")]),
   address: z.string().trim().min(8, "Vui lòng nhập địa chỉ đầy đủ").max(300, "Địa chỉ tối đa 300 ký tự"),
   note: z.string().trim().max(500, "Ghi chú tối đa 500 ký tự"),
   paymentMethod: z.enum(["COD", "BANK"]),
@@ -28,7 +28,7 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 const paymentHint: Record<Values["paymentMethod"], string> = {
-  COD: "Trả tiền mặt cho nhân viên giao hàng.",
+  COD: "Thanh toán bằng tiền mặt khi nhận được hàng.",
   BANK: "Thông tin chuyển khoản mô phỏng hiện sau khi đặt hàng.",
 };
 
@@ -100,9 +100,9 @@ const CheckoutForm = () => {
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
         {errorBox}
-        <p>Giỏ hàng của bạn đang trống nên chưa thể thanh toán.</p>
+        <p>Giỏ hàng của bạn đang trống.</p>
         <Button asChild>
-          <Link href="/">Về cửa hàng</Link>
+          <Link href="/">Tiếp tục mua sắm</Link>
         </Button>
       </div>
     );

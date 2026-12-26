@@ -17,7 +17,7 @@ const tile = cn(
 const Collection = ({ className }: { className?: string }) => (
   <div className={className}>
     <div className={styles.container}>
-      <TitleSection title="Bộ sưu tập mới" />
+      <TitleSection title="Bộ sưu tập" />
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
         <Link
           href="/hang-moi"
@@ -30,13 +30,13 @@ const Collection = ({ className }: { className?: string }) => (
           <span className={cn("bg-background text-foreground rounded-md px-6 py-2", textStyle.textButton)}>Mua ngay</span>
         </Link>
         <Link href="/khuyen-mai" style={background("collection-2")} className={cn(tile, "sm:col-span-2")}>
-          <span className={textStyle.h2}>Đang giảm giá</span>
+          <span className={textStyle.h2}>Khuyến mãi</span>
         </Link>
         <Link href="/tat-ca" style={background("collection-3")} className={tile}>
-          <span className={textStyle.h3}>Tất cả mẫu</span>
+          <span className={textStyle.h3}>Tất cả sản phẩm</span>
         </Link>
         <Link href="/blogs" style={background("collection-4")} className={tile}>
-          <span className={textStyle.h3}>Cẩm nang</span>
+          <span className={textStyle.h3}>Tin tức</span>
         </Link>
       </div>
     </div>

@@ -6,18 +6,18 @@ import { Button } from "@/components/ui/button";
 import { assetUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "Về chúng tôi | Wonders Shop" };
+export const metadata = { title: "Giới thiệu | Wonders Shop" };
 
 const VALUES = [
   { icon: Eye, title: "Tầm nhìn", text: "Để ai cũng tìm được một đôi giày vừa chân, vừa túi tiền và hợp với cách sống của mình." },
   { icon: Target, title: "Sứ mệnh", text: "Chọn lọc những mẫu giày dễ mang, bền và trình bày thông tin rõ ràng để bạn yên tâm khi mua." },
-  { icon: Headset, title: "Đồng hành", text: "Gợi ý size, cách bảo quản và cách phối đồ trong mục cẩm nang của cửa hàng." },
+  { icon: Headset, title: "Đồng hành", text: "Gợi ý size, cách bảo quản và cách phối đồ trong mục Tin tức." },
 ];
 
 const AboutUsPage = () => (
   <div className="pb-4">
     <div className="container py-4">
-      <PageBreadcrumb items={[{ label: "Về chúng tôi" }]} />
+      <PageBreadcrumb items={[{ label: "Giới thiệu" }]} />
       <div className="flex flex-col sm:flex-row gap-4 mt-6">
         <h1 className="sm:w-1/2 font-futura font-semibold md:text-[40px] text-[32px]">Chúng tôi là Wonders</h1>
         <p className="sm:w-1/2 font-futura text-base">

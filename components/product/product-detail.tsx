@@ -156,7 +156,7 @@ const ProductDetail: React.FC<Props> = ({ product, children }) => {
                 </button>
               </div>
               <button type="button" onClick={onAdd} disabled={!product.inStock} className={cn(primaryButton, textStyle.textButton, "flex-1 bg-primary text-primary-foreground")}>
-                {product.inStock ? "Thêm vào giỏ" : "Hết hàng"}
+                {product.inStock ? "Thêm vào giỏ hàng" : "Hết hàng"}
               </button>
               <button
                 type="button"
@@ -179,12 +179,12 @@ const ProductDetail: React.FC<Props> = ({ product, children }) => {
             <li className="flex gap-2">
               <Truck className="h-5 w-5 shrink-0 text-primary" />
               <span>
-                Miễn phí giao hàng cho đơn từ {formatVnd(FREE_SHIP_FROM)}; đơn thấp hơn phí giao {formatVnd(SHIPPING_FEE)}.
+                Miễn phí vận chuyển cho đơn từ {formatVnd(FREE_SHIP_FROM)}. Đơn dưới mức này: phí vận chuyển {formatVnd(SHIPPING_FEE)}.
               </span>
             </li>
             <li className="flex gap-2">
               <RotateCcw className="h-5 w-5 shrink-0 text-primary" />
-              <span>Đổi size trong 7 ngày khi giày chưa qua sử dụng và còn nguyên hộp.</span>
+              <span>Hỗ trợ đổi size trong 7 ngày với sản phẩm chưa qua sử dụng, còn nguyên hộp.</span>
             </li>
           </ul>
 
@@ -194,10 +194,10 @@ const ProductDetail: React.FC<Props> = ({ product, children }) => {
               <AccordionContent className="leading-relaxed">{product.description}</AccordionContent>
             </AccordionItem>
             <AccordionItem value="details" className="border-b">
-              <AccordionTrigger>Thông tin chi tiết</AccordionTrigger>
+              <AccordionTrigger>Chi tiết sản phẩm</AccordionTrigger>
               <AccordionContent>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
-                  <dt className="text-muted-foreground">Kiểu giày</dt>
+                  <dt className="text-muted-foreground">Kiểu dáng</dt>
                   <dd>{product.style}</dd>
                   <dt className="text-muted-foreground">Thương hiệu</dt>
                   <dd>{product.brand}</dd>
@@ -225,7 +225,7 @@ const ProductDetail: React.FC<Props> = ({ product, children }) => {
           <p className="font-bold">{formatVnd(product.finalPrice)}</p>
         </div>
         <button type="button" onClick={onAdd} disabled={!product.inStock} className={cn(primaryButton, "shrink-0 bg-primary text-sm text-primary-foreground")}>
-          {product.inStock ? "Thêm vào giỏ" : "Hết hàng"}
+          {product.inStock ? "Thêm vào giỏ hàng" : "Hết hàng"}
         </button>
       </div>
     </>

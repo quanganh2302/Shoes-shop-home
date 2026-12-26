@@ -45,9 +45,9 @@ const WishlistView = () => {
   if (!shown.length) {
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <p>Bạn chưa lưu sản phẩm yêu thích nào.</p>
+        <p>Danh sách yêu thích của bạn đang trống.</p>
         <Button asChild>
-          <Link href="/">Khám phá sản phẩm</Link>
+          <Link href="/">Tiếp tục mua sắm</Link>
         </Button>
       </div>
     );

@@ -18,7 +18,7 @@ const BlogPage = ({ params }: Props) => {
 
   return (
     <div className="container py-4 pb-16">
-      <PageBreadcrumb items={[{ label: "Cẩm nang", href: "/blogs" }, { label: post.title }]} />
+      <PageBreadcrumb items={[{ label: "Tin tức", href: "/blogs" }, { label: post.title }]} />
       <div className="flex flex-col lg:flex-row gap-12 mt-8">
         <article className="lg:w-8/12">
           <p className="font-futura text-sm text-accent">{post.date} · Đội ngũ Wonders</p>
@@ -37,7 +37,7 @@ const BlogPage = ({ params }: Props) => {
           ))}
         </article>
         <aside className="lg:w-4/12">
-          <h2 className="font-futura text-2xl font-bold mb-4">Bài viết khác</h2>
+          <h2 className="font-futura text-2xl font-bold mb-4">Bài viết liên quan</h2>
           <div className="space-y-5">
             {BLOG_POSTS.filter((other) => other.slug !== post.slug).map((other) => (
               <RecentPost key={other.slug} post={other} />

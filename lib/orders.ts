@@ -11,7 +11,7 @@ export class OrderError extends Error {}
 export const orderInput = z.object({
   customerName: z.string().trim().min(2, "Vui lòng nhập họ tên").max(80),
   phone: z.string().trim().regex(/^0\d{9}$/, "Số điện thoại gồm 10 số, bắt đầu bằng 0"),
-  email: z.string().trim().email("Email chưa đúng").max(120).optional().or(z.literal("")),
+  email: z.string().trim().email("Email không hợp lệ").max(120).optional().or(z.literal("")),
   address: z.string().trim().min(8, "Vui lòng nhập địa chỉ đầy đủ").max(300),
   note: z.string().trim().max(500).optional(),
   paymentMethod: z.enum(["COD", "BANK"]),
@@ -44,7 +44,7 @@ export async function createOrder(input: z.infer<typeof orderInput>, userId?: st
       const items = [];
       for (const line of sorted) {
         const product = products.find((p) => p.id === line.productId);
-        if (!product) throw new OrderError("Một sản phẩm trong giỏ không còn bán");
+        if (!product) throw new OrderError("Có sản phẩm trong giỏ đã ngừng bán");
         const { count } = await tx.productItem.updateMany({
           where: { productId: line.productId, sizeValue: line.size, qty_in_stoke: { gte: line.quantity } },
           data: { qty_in_stoke: { decrement: line.quantity } },
@@ -66,6 +66,8 @@ export async function createOrder(input: z.infer<typeof orderInput>, userId?: st
       }
       const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
       const shippingFee = shippingFor(subtotal);
+      // Phiên đăng nhập có thể còn hạn dù tài khoản đã bị xoá: khi đó lưu như khách vãng lai.
+      const owner = userId ? await tx.user.findUnique({ where: { id: userId }, select: { id: true } }) : null;
       return tx.order.create({
         data: {
           code: newOrderCode(),
@@ -78,7 +80,7 @@ export async function createOrder(input: z.infer<typeof orderInput>, userId?: st
           subtotal,
           shippingFee,
           total: subtotal + shippingFee,
-          userId,
+          userId: owner?.id,
           items: { create: items },
         },
         select: { code: true },

@@ -14,8 +14,8 @@ const OrderView = ({ order }: { order: ShopOrder }) => {
     ...(order.email ? ([["Email", order.email]] as [string, string][]) : []),
     ["Địa chỉ", order.address],
     ...(order.note ? ([["Ghi chú", order.note]] as [string, string][]) : []),
-    ["Thanh toán", PAYMENT_LABEL[order.paymentMethod]],
-    ["Tình trạng", order.isPaid ? "Đã thanh toán" : "Chưa thanh toán"],
+    ["Phương thức thanh toán", PAYMENT_LABEL[order.paymentMethod]],
+    ["Trạng thái thanh toán", order.isPaid ? "Đã thanh toán" : "Chưa thanh toán"],
     ["Ngày đặt", formatDate(order.createdAt)],
   ];
 

@@ -9,14 +9,14 @@ import BlogItem from "../blocks/blog-item";
 const Blog = ({ className }: { className?: string }) => (
   <div className={className}>
     <div className="flex flex-col items-center justify-center mb-16">
-      <p className={cn(textStyle.subTitle, "block mb-4")}>Bài viết & cẩm nang</p>
+      <p className={cn(textStyle.subTitle, "block mb-4")}>Kinh nghiệm chọn giày</p>
       <h2
         className={cn(
           textStyle.h2,
           "block text-center uppercase after:content-[''] after:w-28 after:h-1 after:bg-accent after:block after:relative after:left-1/2 after:-translate-x-1/2 after:top-4 text-primary"
         )}
       >
-        Tin mới
+        Tin tức
       </h2>
     </div>
     <div className={styles.container}>

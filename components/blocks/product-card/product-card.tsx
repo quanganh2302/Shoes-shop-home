@@ -90,13 +90,13 @@ const ProductCard: React.FC<Props> = ({ product, className, compact }) => {
                 type="button"
                 onClick={() => setMode("sizes")}
                 disabled={mode === "added"}
-                aria-label={mode === "added" ? undefined : `Thêm nhanh ${product.name} vào giỏ`}
+                aria-label={mode === "added" ? undefined : `Thêm ${product.name} vào giỏ hàng`}
                 className={cn(
                   "h-11 w-full rounded-md bg-background/95 uppercase shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   textStyle.textButton
                 )}
               >
-                {mode === "added" ? "Đã thêm" : "Thêm nhanh"}
+                {mode === "added" ? "Đã thêm vào giỏ" : "Thêm vào giỏ"}
               </button>
             )}
           </div>

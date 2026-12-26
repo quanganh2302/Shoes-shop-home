@@ -12,7 +12,7 @@ import { Form } from "@/components/ui/form";
 import { api } from "@/lib/http";
 
 const schema = z.object({
-  email: z.string().trim().email("Email chưa đúng"),
+  email: z.string().trim().email("Email không hợp lệ"),
   password: z.string().min(1, "Vui lòng nhập mật khẩu").max(72, "Mật khẩu tối đa 72 ký tự"),
 });
 type Values = z.infer<typeof schema>;
@@ -53,7 +53,7 @@ const LoginForm = () => {
         </form>
       </Form>
       <Button asChild variant="outline" className="mt-4 h-12 w-full border-primary uppercase hover:bg-primary hover:text-primary-foreground">
-        <Link href="/sign-up">Tạo tài khoản mới</Link>
+        <Link href="/sign-up">Đăng ký tài khoản</Link>
       </Button>
     </>
   );

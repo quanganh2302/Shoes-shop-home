@@ -56,6 +56,11 @@ const CUSTOMERS = [
   ["Bùi Thu Hà", "0900000107", "19 Quang Trung, Hà Đông, Hà Nội"],
 ];
 
+const SURNAMES = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Đỗ", "Võ", "Phan"];
+const GIVEN_NAMES = ["Thanh Tùng", "Khánh Linh", "Đức Anh", "Phương Thảo", "Hải Yến", "Tuấn Kiệt", "Ngọc Hân", "Minh Khôi", "Thu Trang", "Quốc Bảo"];
+const ORDER_COUNT = 200;
+const ORDER_DAYS = 168;
+
 // Bộ số giả ngẫu nhiên cố định: mỗi lần khôi phục đều ra cùng một dữ liệu.
 const makeRandom = (seed: number) => () => {
   seed = (seed * 1664525 + 1013904223) % 4294967296;
@@ -109,15 +114,23 @@ export async function seedDemo(prisma: PrismaClient) {
     })
   );
 
+  // 7 khách có địa chỉ riêng, cộng thêm khách ghép tên để có đủ khách mới và khách quay lại
+  const customers = [
+    ...CUSTOMERS,
+    ...SURNAMES.flatMap((surname, i) =>
+      GIVEN_NAMES.map((given, j) => [`${surname} ${given}`, `09000002${String(i * GIVEN_NAMES.length + j).padStart(2, "0")}`, CUSTOMERS[(i + j) % CUSTOMERS.length][2]])
+    ),
+  ];
   const orders: Prisma.OrderCreateManyInput[] = [];
   const orderItems: Prisma.OrderItemCreateManyInput[] = [];
-  for (let n = 0; n < 32; n++) {
-    // Đơn mới dồn về tuần gần nhất để biểu đồ 7 ngày luôn có số
-    const age = n < 18 ? (n % 7) * DAY + n * 20 * 60 * 1000 : (7 + (n - 18) * 1.6) * DAY;
+  for (let n = 0; n < ORDER_COUNT; n++) {
+    // Trải trên 24 tuần, càng gần đây càng dày: đủ số cho mọi kỳ trên trang tổng quan và kỳ liền trước
+    const age = n === 0 ? 0 : ORDER_DAYS * ((n - random() * 0.8) / ORDER_COUNT) ** 1.25 * DAY;
     const createdAt = new Date(now - age - 5 * 60 * 1000);
-    const status: OrderStatus = n === 11 || n === 25 ? "CANCELLED" : n < 3 ? "PENDING" : n < 6 ? "CONFIRMED" : n < 9 ? "SHIPPING" : "COMPLETED";
+    const status: OrderStatus =
+      n < 4 ? "PENDING" : n < 7 ? "CONFIRMED" : random() < 0.06 ? "CANCELLED" : n < 12 ? "SHIPPING" : "COMPLETED";
     const paymentMethod: PaymentMethod = random() < 0.6 ? "COD" : "BANK";
-    const [customerName, phone, address] = pick(CUSTOMERS);
+    const [customerName, phone, address] = pick(customers);
     const orderId = randomUUID();
     let subtotal = 0;
     const chosen = Array.from(new Set([pick(products), ...(random() < 0.35 ? [pick(products)] : [])]));
@@ -133,7 +146,7 @@ export async function seedDemo(prisma: PrismaClient) {
     }
     const shippingFee = shippingFor(subtotal);
     orders.push({
-      id: orderId, code: `WDDEMO${String(1032 - n)}`, status, paymentMethod,
+      id: orderId, code: `WDDEMO${String(1000 + ORDER_COUNT - n)}`, status, paymentMethod,
       isPaid: status === "COMPLETED" || (paymentMethod === "BANK" && status !== "PENDING" && status !== "CANCELLED"),
       customerName, phone, address, subtotal, shippingFee, total: subtotal + shippingFee, createdAt,
     });

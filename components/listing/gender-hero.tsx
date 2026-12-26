@@ -47,7 +47,7 @@ const GenderHero = ({ title, slogan, text, image, products }: Props) => {
 
       {highlights.length > 0 && (
         <section className="container my-12">
-          <TitleSection title="Chọn nhanh" />
+          <TitleSection title="Hàng mới về" />
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {highlights.map((product, index) => (
               <Link
@@ -72,7 +72,7 @@ const GenderHero = ({ title, slogan, text, image, products }: Props) => {
 
       {bestSellers.length > 0 && (
         <section className="container my-12">
-          <TitleSection title="Bán chạy" />
+          <TitleSection title="Sản phẩm bán chạy" />
           <div className="flex flex-col md:flex-row gap-6">
             <div className="md:w-1/2 grid grid-cols-2 gap-4">
               {bestSellers.map((product) => (
