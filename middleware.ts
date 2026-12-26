@@ -10,9 +10,9 @@ export async function middleware(request: NextRequest) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
   const url = request.nextUrl.clone();
-  url.pathname = "/admin/sign-in";
+  url.pathname = "/api/auth/to-sign-in";
   url.search = "";
-  return NextResponse.redirect(url);
+  return NextResponse.rewrite(url);
 }
 
 export const config = {
