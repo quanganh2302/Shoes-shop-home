@@ -8,10 +8,16 @@ import PinSection from "@/components/sections/pin-section/pin-section";
 import Trending from "@/components/sections/trending";
 import { Button } from "@/components/ui/button";
 import { assetUrl } from "@/lib/format";
+import { pageMetadata } from "@/lib/seo";
 import { getShopProducts } from "@/lib/shop";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+export const metadata = pageMetadata({
+  title: "Wonders Shop",
+  description: "Wonders - giày thể thao và sneaker cho nam, nữ và trẻ em",
+  path: "/",
+});
 
 const HomePage = async () => {
   const products = await getShopProducts();

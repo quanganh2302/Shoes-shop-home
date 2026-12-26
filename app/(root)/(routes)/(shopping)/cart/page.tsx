@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import CartView from "@/components/checkout/cart-page";
+import { NO_INDEX } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Giỏ hàng | Wonders Shop" };
+export const metadata: Metadata = { title: "Giỏ hàng | Wonders Shop", robots: NO_INDEX };
 
 export default function CartPage() {
   return (

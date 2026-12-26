@@ -4,9 +4,14 @@ import styles from "@/app/main.module.scss";
 import PageBreadcrumb from "@/components/layout/page-breadcrumb";
 import { Button } from "@/components/ui/button";
 import { assetUrl } from "@/lib/format";
+import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "Giới thiệu | Wonders Shop" };
+export const metadata = pageMetadata({
+  title: "Giới thiệu | Wonders Shop",
+  description: "Wonders chọn lọc giày chạy bộ, sneaker và giày dã ngoại cho nam, nữ và trẻ em.",
+  path: "/about-us",
+});
 
 const VALUES = [
   { icon: Eye, title: "Tầm nhìn", text: "Để ai cũng tìm được một đôi giày vừa chân, vừa túi tiền và hợp với cách sống của mình." },

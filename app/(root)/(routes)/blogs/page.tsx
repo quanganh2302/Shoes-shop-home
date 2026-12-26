@@ -1,8 +1,13 @@
 import BlogItem from "@/components/blocks/blog-item";
 import PageBreadcrumb from "@/components/layout/page-breadcrumb";
 import { BLOG_POSTS } from "@/features/blog-posts";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Tin tức | Wonders Shop" };
+export const metadata = pageMetadata({
+  title: "Tin tức | Wonders Shop",
+  description: "Cách chọn size, bảo quản và phối đồ với giày từ Wonders.",
+  path: "/blogs",
+});
 
 const Blogs = () => (
   <div className="container py-4 pb-16">

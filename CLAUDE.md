@@ -15,6 +15,7 @@ Toàn bộ chữ hiển thị là **tiếng Việt**, tiền là **VNĐ**.
 - App chạy dưới basePath `/demo/shoes`: dùng `Link`/`useRouter`; ảnh từ database hoặc `public/` phải qua `assetUrl()`; không viết `fetch("/api...")` hay `<a href="/...">` trực tiếp.
 - Mỗi màu của một mẫu giày là một `Product`, nối nhau bằng `modelCode`. Tồn kho nằm ở `ProductItem` (theo size).
 - Giá hiển thị là `finalPrice`; server luôn tính lại giá và tồn kho khi đặt.
+- SEO nằm ở `lib/seo.ts`: trang công khai mới dùng `pageMetadata()` và thêm vào `app/sitemap.ts`; trang riêng tư dùng `robots: NO_INDEX`. Mặc định cả shop là noindex, mở bằng `SEO_INDEX=true` rồi build lại.
 - Giỏ hàng, yêu thích nằm trong localStorage (`store/cart.ts`); kiểm tra `useHydrated()` trước khi vẽ số liệu từ đó.
 
 ## Chạy ở máy

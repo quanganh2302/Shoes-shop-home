@@ -3,14 +3,23 @@ import RecentPost from "@/components/blocks/recent-post";
 import PageBreadcrumb from "@/components/layout/page-breadcrumb";
 import { BLOG_POSTS, getBlogPost } from "@/features/blog-posts";
 import { assetUrl } from "@/lib/format";
+import { pageMetadata } from "@/lib/seo";
 
 interface Props {
   params: { slug: string };
 }
 
-export const generateMetadata = ({ params }: Props) => ({
-  title: `${getBlogPost(params.slug)?.title ?? "Không tìm thấy bài viết"} | Wonders Shop`,
-});
+export const generateMetadata = ({ params }: Props) => {
+  const post = getBlogPost(params.slug);
+  if (!post) return { title: "Không tìm thấy bài viết | Wonders Shop" };
+  return pageMetadata({
+    title: `${post.title} | Wonders Shop`,
+    description: post.excerpt,
+    path: `/blogs/${post.slug}`,
+    image: post.image,
+    type: "article",
+  });
+};
 
 const BlogPage = ({ params }: Props) => {
   const post = getBlogPost(params.slug);

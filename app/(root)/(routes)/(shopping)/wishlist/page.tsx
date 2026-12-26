@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import WishlistView from "@/components/account/wishlist-view";
+import { NO_INDEX } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Yêu thích | Wonders Shop" };
+export const metadata: Metadata = { title: "Yêu thích | Wonders Shop", robots: NO_INDEX };
 
 export default function WishlistPage() {
   return (

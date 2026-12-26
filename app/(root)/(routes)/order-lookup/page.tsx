@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import OrderLookup from "@/components/checkout/order-lookup";
+import { NO_INDEX } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Tra cứu đơn hàng | Wonders Shop" };
+export const metadata: Metadata = { title: "Tra cứu đơn hàng | Wonders Shop", robots: NO_INDEX };
 
 export default function OrderLookupPage() {
   return (

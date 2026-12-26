@@ -1,7 +1,9 @@
 import { Fragment, cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { breadcrumbLd, pageMetadata, productLd } from "@/lib/seo";
 import { getShopProduct, getShopProducts } from "@/lib/shop";
+import JsonLd from "@/components/layout/json-ld";
 import ProductDetail from "@/components/product/product-detail";
 import UMayLike from "@/components/sections/u-may-like";
 import {
@@ -25,9 +27,13 @@ const GENDER_HREF: Record<string, string> = { Nam: "/nam", Nữ: "/nu", "Trẻ e
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await loadProduct(params.productId);
-  return product
-    ? { title: `${product.name} - ${product.color.name} | Wonders`, description: product.description }
-    : { title: "Không tìm thấy sản phẩm | Wonders" };
+  if (!product) return { title: "Không tìm thấy sản phẩm | Wonders" };
+  return pageMetadata({
+    title: `${product.name} - ${product.color.name} | Wonders`,
+    description: product.description,
+    path: product.href,
+    image: product.avatarURL,
+  });
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -50,6 +56,8 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div>
+      <JsonLd data={productLd(product)} />
+      <JsonLd data={breadcrumbLd([...crumbs, { label: product.name }])} />
       <Breadcrumb className="xl:container mb-4 px-3 pt-6">
         <BreadcrumbList>
           {crumbs.map((crumb) => (
