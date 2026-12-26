@@ -71,7 +71,7 @@ body,
 }
 
 .underline-transform {
-  font-family: Futura-Book;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 1rem;
   cursor: pointer;
   display: initial;

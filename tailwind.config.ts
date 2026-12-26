@@ -90,10 +90,8 @@ const config = {
         "accordion-up": "accordion-up 0.2s ease-out",
       },
       fontFamily: {
-        futuraNormal: ["Futura-Book"],
-        futuraMedium: ["Futura-Medium"],
-        futuraHeavy: ["Futura-Bold"],
-        futura: ['var(--font-futura)']
+        futura: ['var(--font-montserrat)', 'sans-serif'],
+        logo: ['var(--font-futura)', 'sans-serif'],
       },
       boxShadow: {
         cardShadow: "0px 4px 7px 0px rgba(149, 157, 165, 0.20)",

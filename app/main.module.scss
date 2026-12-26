@@ -1,13 +1,13 @@
 // @import url("../public/fonts/fonts.css");
 
 .h1 {
-  font-family: Futura-Bold;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 3.75rem;
   line-height: 1;
 }
 
 .h2 {
-  font-family: Futura-Bold;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 2.5rem;
   line-height: 1;
   @media screen and (min-width: 768px) {
@@ -17,19 +17,19 @@
 }
 
 .h3 {
-  font-family: Futura-Bold;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 1.5rem;
   line-height: 2rem;
 }
 
 .h4 {
-  font-family: Futura-Medium;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 1rem;
   line-height: 1.5rem;
 }
 
 .logo {
-  font-family: Futura-Medium;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 2.25rem;
   line-height: 2.5rem;
   font-weight: 600;
@@ -37,33 +37,33 @@
 }
 
 .navLink {
-  font-family: Futura-Book;
+  font-family: var(--font-montserrat), sans-serif;
   font-weight: 600;
   font-size: 1rem;
   line-height: 1.5rem;
 }
 
 .base {
-  font-family: Futura-Book;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 1rem;
   line-height: 1.5rem;
 }
 
 .subTitle {
-  font-family: Futura-Book;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 1.25rem;
   line-height: 1.75rem;
 }
 
 .textButton {
-  font-family: Futura-Medium;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 1rem;
   line-height: 1.5rem;
   text-transform: uppercase;
 }
 
 .sm {
-  font-family: Futura-Book;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 0.875rem;
   line-height: 1.25rem;
 }

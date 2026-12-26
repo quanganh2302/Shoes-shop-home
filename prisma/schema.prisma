@@ -9,9 +9,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-  // relationMode = "prisma"
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model Role {
@@ -24,17 +24,16 @@ model Role {
 }
 
 model User {
-  id           String         @id @default(uuid())
-  email        String         @unique
-  password     String
-  phoneNumber  String?
-  userName     String?        @default("User")
-  shoppingCart ShoppingCart[]
-  wishlist     Wishlist[]
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-  Role         Role           @relation(fields: [roleKey], references: [key])
-  roleKey      String
+  id          String   @id @default(uuid())
+  email       String   @unique
+  password    String
+  phoneNumber String?
+  userName    String?  @default("User")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  Role        Role     @relation(fields: [roleKey], references: [key])
+  roleKey     String
+  orders      Order[]
 }
 
 model Gender {
@@ -48,6 +47,8 @@ model Gender {
 model Category {
   id         String    @id @default(uuid())
   name       String    @unique
+  // Dùng trên URL, vd. /giay-chay-bo-nam
+  slug       String    @unique
   products   Product[] @relation("CategoryToProduct")
   Genders    Gender    @relation("GenderToCategory", fields: [genderName], references: [name])
   genderName String
@@ -80,7 +81,7 @@ model Promotion {
 model ProductAndCollection {
   id           String     @id @default(uuid())
   productId    String
-  Product      Product    @relation(fields: [productId], references: [id])
+  Product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
   Collection   Collection @relation(fields: [collectionId], references: [id])
   collectionId String
   createdAt    DateTime   @default(now())
@@ -113,12 +114,13 @@ model Product {
   categoryId           String
   productItem          ProductItem[]
   SKU                  String                 @unique
+  // Các màu của cùng một mẫu giày là các Product có chung modelCode
+  modelCode            String?
+  orderItems           OrderItem[]
   qty_in_stoke         Decimal?               @default(0)
   description          String
   images               String[]
   avatarURL            String
-  cartItem             ShoppingCartItem[]
-  wishlistItem         WishlistItem[]
   price                Decimal
   Promotion            Promotion?             @relation("PromotionToProduct", fields: [promotionId], references: [id])
   promotionId          String?
@@ -139,6 +141,7 @@ model Product {
   @@index([categoryId])
   @@index([colorId])
   @@index([promotionId])
+  @@index([modelCode])
 }
 
 // Configuration of Size
@@ -146,15 +149,15 @@ model Product {
 model ProductItem {
   id           String   @id @default(uuid())
   qty_in_stoke Decimal
-  Product      Product  @relation(fields: [productId], references: [id])
+  Product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   productId    String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   Size         Size     @relation(fields: [sizeValue], references: [value])
   sizeValue    String
 
+  @@unique([productId, sizeValue])
   @@index([sizeValue])
-  @@index([productId])
 }
 
 model Color {
@@ -174,51 +177,57 @@ model Size {
   updatedAt   DateTime      @updatedAt
 }
 
-model ShoppingCart {
-  id        String             @id @default(uuid())
-  User      User               @relation(fields: [userId], references: [id])
-  userId    String
-  cartItem  ShoppingCartItem[]
-  createdAt DateTime           @default(now())
-  updatedAt DateTime           @updatedAt
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPING
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  COD
+  BANK
+}
+
+// Tiền trong đơn là số nguyên VNĐ, chốt tại thời điểm đặt
+model Order {
+  id            String        @id @default(uuid())
+  code          String        @unique
+  status        OrderStatus   @default(PENDING)
+  paymentMethod PaymentMethod
+  isPaid        Boolean       @default(false)
+  customerName  String
+  phone         String
+  email         String?
+  address       String
+  note          String?
+  subtotal      Int
+  shippingFee   Int
+  total         Int
+  User          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId        String?
+  items         OrderItem[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
   @@index([userId])
+  @@index([createdAt])
 }
 
-model ShoppingCartItem {
-  id           String       @id @default(uuid())
-  ShoppingCart ShoppingCart @relation(fields: [cartId], references: [id])
-  cartId       String
-  Product      Product      @relation(fields: [productId], references: [id])
-  productId    String
-  qty_in_cart  Decimal
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+model OrderItem {
+  id        String   @id @default(uuid())
+  Order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   String
+  Product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productId String?
+  name      String
+  colorName String
+  sizeValue String
+  image     String
+  unitPrice Int
+  quantity  Int
 
+  @@index([orderId])
   @@index([productId])
-  @@index([cartId])
-}
-
-model Wishlist {
-  id           String         @id @default(uuid())
-  User         User           @relation(fields: [userId], references: [id])
-  userId       String
-  wishlistItem WishlistItem[]
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-
-  @@index([userId])
-}
-
-model WishlistItem {
-  id         String   @id @default(uuid())
-  Wishlist   Wishlist @relation(fields: [wistlistId], references: [id])
-  wistlistId String
-  Product    Product  @relation(fields: [productId], references: [id])
-  productId  String
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@index([productId])
-  @@index([wistlistId])
 }

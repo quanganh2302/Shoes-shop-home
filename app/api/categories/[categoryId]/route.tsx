@@ -1,5 +1,6 @@
 import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import { slugify } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +25,9 @@ export const PATCH = async (
         id: params.categoryId,
       },
       data: {
-        name: name.toLowerCase(),
-        genderName: genderName.toLowerCase(),
+        name,
+        genderName,
+        slug: slugify(name),
       },
     });
     return NextResponse.json(category);

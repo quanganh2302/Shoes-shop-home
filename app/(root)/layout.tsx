@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 // import "../public/fonts/fonts.css"
-import { Inter } from "next/font/google";
+import { Montserrat } from "next/font/google";
 import "../globals.css";
 import Heading from "@/components/sections/heading";
 import Footer from "@/components/sections/footer";
@@ -10,9 +10,12 @@ import TextDrop from "@/components/sections/text-drop";
 import Futura from "@/lib/customFonts";
 import { ToasterProvider } from "@/providers/toast-provider";
 
+// Futura không có đủ dấu tiếng Việt nên chỉ dùng cho logo (font-logo).
+const montserrat = Montserrat({ subsets: ["latin", "vietnamese"], variable: "--font-montserrat" });
+
 export const metadata: Metadata = {
   title: "Wonders Shop",
-  description: "Wonders - sneakers and shoes for men, women and kids",
+  description: "Wonders - giày thể thao và sneaker cho nam, nữ và trẻ em",
 };
 
 export default function RootLayout({
@@ -21,10 +24,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="vi">
       <body
         // className={inter.className}
-        className={`${Futura.variable}`}
+        className={`${Futura.variable} ${montserrat.variable} font-futura`}
       >
         <ToasterProvider />
         <Heading />

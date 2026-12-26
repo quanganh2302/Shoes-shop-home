@@ -13,7 +13,7 @@ export const POST = async (req: Request) => {
     }
     const gender = await prismadb.gender.create({
       data: {
-        name: name.toLowerCase(),
+        name,
       },
     });
     return NextResponse.json(gender);

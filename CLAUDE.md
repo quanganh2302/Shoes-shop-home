@@ -1,0 +1,22 @@
+# Wonders - web bán giày (demo của Kat Solutions)
+
+Một app Next.js 14: trang bán hàng ở `/`, quản trị ở `/dashboard`, API ở `/api`. Bản demo cho khách xem, không vận hành thật.
+Toàn bộ chữ hiển thị là **tiếng Việt**, tiền là **VNĐ**.
+
+## Cấu trúc
+- `app/(root)` + `components`, `store`: trang bán hàng (tông tím `primary`, font Montserrat = `font-futura`, logo = `font-logo`).
+- `app/(admin)` + `admin/`: quản trị, phong cách Kat, layout và Tailwind config riêng. Hai bên không import component của nhau.
+- `lib/shop.ts` đọc sản phẩm (server) · `lib/shop-types.ts` kiểu và nhãn dùng chung · `lib/orders.ts` đặt hàng, đổi trạng thái, tồn kho · `lib/auth.ts`, `lib/session.ts`, `middleware.ts` đăng nhập.
+- `lib/demo-seed.ts` dữ liệu mẫu · `prisma/product-images.json` ảnh theo mẫu và màu.
+
+## Quy tắc
+- Trang bán hàng đọc dữ liệu trong server component qua `lib/shop.ts`; từ trình duyệt chỉ gọi `/api/shop/*` và `/api/auth/*` bằng `api()` trong `lib/http.ts`.
+- Mọi API khác tự động chỉ dành cho ADMIN (middleware). Admin gọi bằng `@/admin/lib/axios`.
+- App chạy dưới basePath `/demo/shoes`: dùng `Link`/`useRouter`; ảnh từ database hoặc `public/` phải qua `assetUrl()`; không viết `fetch("/api...")` hay `<a href="/...">` trực tiếp.
+- Mỗi màu của một mẫu giày là một `Product`, nối nhau bằng `modelCode`. Tồn kho nằm ở `ProductItem` (theo size).
+- Giá hiển thị là `finalPrice`; server luôn tính lại giá và tồn kho khi đặt.
+- Giỏ hàng, yêu thích nằm trong localStorage (`store/cart.ts`); kiểm tra `useHydrated()` trước khi vẽ số liệu từ đó.
+
+## Chạy ở máy
+`.env` theo `.env.example` → `npm install` → `npm run db:deploy` → `npm run db:seed` → `npm run dev`.
+`db:seed` **xoá sản phẩm và đơn hàng đang có** rồi nạp lại dữ liệu mẫu.

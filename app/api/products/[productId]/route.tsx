@@ -23,6 +23,7 @@ export const PATCH = async (
       isArchived,
       categoryId,
       description,
+      modelCode,
     } = body;
     if (!name) {
       return new NextResponse("Product name is required", { status: 400 });
@@ -62,7 +63,7 @@ export const PATCH = async (
         id: params.productId,
       },
       data: {
-        name: name.toLowerCase(),
+        name,
         promotionId,
         isFeatured,
         isArchived,
@@ -75,6 +76,7 @@ export const PATCH = async (
         categoryId,
         description,
         images,
+        modelCode: modelCode?.trim() || null,
       },
     });
     return NextResponse.json(product);

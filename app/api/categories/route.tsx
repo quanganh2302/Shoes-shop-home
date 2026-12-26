@@ -1,5 +1,6 @@
 import prismadb from "@/lib/prismadb";
 import { NextResponse } from "next/server";
+import { slugify } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +16,9 @@ export const POST = async (req: Request) => {
     }
     const category = await prismadb.category.create({
       data: {
-        name: name.toLowerCase(),
-        genderName: genderName.toLowerCase(),
+        name,
+        genderName,
+        slug: slugify(name),
       },
     });
     return NextResponse.json(category);

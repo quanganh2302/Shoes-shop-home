@@ -16,7 +16,7 @@ export const PATCH = async (
         id: params.genderId,
       },
       data: {
-        name: name.toLowerCase(),
+        name,
       },
     });
     return NextResponse.json(gender);

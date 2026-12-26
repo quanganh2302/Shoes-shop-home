@@ -6,9 +6,9 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 
-export const formatterPrice = new Intl.NumberFormat("en-US", {
+export const formatterPrice = new Intl.NumberFormat("vi-VN", {
   style: "currency",
-  currency: "USD",
+  currency: "VND",
 });
 
 export function createNumberFormatter(maximumSignificantDigits: number) {

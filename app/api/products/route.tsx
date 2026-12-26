@@ -20,6 +20,7 @@ export const POST = async (req: Request) => {
       avatarURL,
       categoryId,
       description,
+      modelCode,
     } = body;
     if (!name) {
       return new NextResponse("Product name is required", { status: 400 });
@@ -53,7 +54,7 @@ export const POST = async (req: Request) => {
     }
     const product = await prismadb.product.create({
       data: {
-        name: name.toLowerCase(),
+        name,
         promotionId,
         isFeatured,
         isArchived,
@@ -66,6 +67,7 @@ export const POST = async (req: Request) => {
         categoryId,
         description,
         images,
+        modelCode: modelCode?.trim() || null,
       },
     });
     return NextResponse.json(product);
