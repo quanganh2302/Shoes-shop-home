@@ -20,3 +20,5 @@ Toàn bộ chữ hiển thị là **tiếng Việt**, tiền là **VNĐ**.
 ## Chạy ở máy
 `.env` theo `.env.example` → `npm install` → `npm run db:deploy` → `npm run db:seed` → `npm run dev`.
 `db:seed` **xoá sản phẩm và đơn hàng đang có** rồi nạp lại dữ liệu mẫu.
+
+- `vercel.json` rewrite `/demo/shoes.rsc` → `/demo/shoes/index.rsc`: khi đi qua proxy của Kat, Vercel gọi trang chủ bằng `.rsc` sai chỗ (404), làm link về trang chủ phải tải lại cả trang. Đổi slug demo thì sửa dòng này.

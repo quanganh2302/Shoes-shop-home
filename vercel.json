@@ -1,3 +1,4 @@
 {
-  "regions": ["sin1"]
+  "regions": ["sin1"],
+  "rewrites": [{ "source": "/demo/shoes.rsc", "destination": "/demo/shoes/index.rsc" }]
 }
