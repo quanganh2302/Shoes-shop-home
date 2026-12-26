@@ -2,7 +2,7 @@
 
 import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Heart, X } from "lucide-react";
+import { Heart, Star, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import textStyle from "@/lib/styles";
 import { assetUrl, formatVnd } from "@/lib/format";
@@ -15,15 +15,13 @@ import MyStyle from "./product-card.module.scss";
 interface Props {
   product: ShopProduct;
   className?: string;
-  /** Số đôi đã bán, chỉ hiện khi có */
-  sold?: number;
   /** Ảnh vuông, bỏ nút thêm vào giỏ (dùng trong khung chấm đỏ) */
   compact?: boolean;
 }
 
 type Mode = "idle" | "sizes" | "added";
 
-const ProductCard: React.FC<Props> = ({ product: initial, className, sold, compact }) => {
+const ProductCard: React.FC<Props> = ({ product: initial, className, compact }) => {
   const colors = useContext(ProductColors);
   const [colorId, setColorId] = useState(initial.id);
   const product = colors.get(colorId) ?? initial;
@@ -161,7 +159,16 @@ const ProductCard: React.FC<Props> = ({ product: initial, className, sold, compa
           })}
           {product.variants.length > 3 && <span className="text-xs text-muted-foreground">+{product.variants.length - 3}</span>}
         </div>
-        {!!sold && <p className="mt-1 text-xs text-muted-foreground">Đã bán {sold} đôi</p>}
+        <p className="mt-1 flex h-4 items-center gap-1 text-xs text-muted-foreground">
+          {product.rating.count > 0 && (
+            <>
+              <Star className="h-3.5 w-3.5 fill-accent text-accent" aria-hidden />
+              <span aria-label={`${product.rating.average} trên 5 sao, ${product.rating.count} đánh giá`}>{product.rating.average.toLocaleString("vi-VN")}</span>
+            </>
+          )}
+          {product.rating.count > 0 && product.sold > 0 && <span aria-hidden>·</span>}
+          {product.sold > 0 && <span>Đã bán {product.sold}</span>}
+        </p>
       </div>
     </div>
   );

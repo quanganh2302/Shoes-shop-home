@@ -2,10 +2,16 @@ import { Fragment, cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { breadcrumbLd, pageMetadata, productLd } from "@/lib/seo";
-import { getShopProduct, getShopProducts } from "@/lib/shop";
+import { getShopProduct, getShopProducts, modelOf, oneColorEach } from "@/lib/shop";
 import JsonLd from "@/components/layout/json-ld";
 import ProductDetail from "@/components/product/product-detail";
-import UMayLike from "@/components/sections/u-may-like";
+import { ProductColorsProvider } from "@/components/blocks/product-card/product-colors";
+import ProductRow from "@/components/blocks/product-row";
+import SectionHeading from "@/components/blocks/section-heading";
+import Bundle from "@/components/product/bundle";
+import Reviews from "@/components/product/reviews";
+import RecentlyViewed from "@/components/sections/recently-viewed";
+import { getReviews } from "@/lib/reviews";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -40,13 +46,12 @@ export default async function ProductPage({ params }: Props) {
   const product = await loadProduct(params.productId);
   if (!product) notFound();
 
-  // Mỗi mẫu khác chỉ lấy một màu.
-  const sameGender = await getShopProducts({ gender: product.gender });
-  const others = new Map(
-    sameGender
-      .filter((p) => p.id !== product.id && (!product.modelCode || p.modelCode !== product.modelCode))
-      .map((p) => [p.modelCode ?? p.id, p])
+  const [all, reviews] = await Promise.all([getShopProducts(), getReviews(product)]);
+  // Mỗi mẫu khác lấy một màu: cùng giới tính trước, rồi tới bán chạy.
+  const others = oneColorEach(all.filter((p) => p.inStock && modelOf(p) !== modelOf(product))).sort(
+    (a, b) => Number(b.gender === product.gender) - Number(a.gender === product.gender) || b.sold - a.sold
   );
+  const block = "mt-12 px-3 sm:mt-16 xl:container";
 
   const crumbs = [
     { label: "Trang chủ", href: "/" },
@@ -55,7 +60,7 @@ export default async function ProductPage({ params }: Props) {
   ];
 
   return (
-    <div>
+    <ProductColorsProvider products={all}>
       <JsonLd data={productLd(product)} />
       <JsonLd data={breadcrumbLd([...crumbs, { label: product.name }])} />
       <Breadcrumb className="xl:container mb-4 px-3 pt-6">
@@ -75,8 +80,17 @@ export default async function ProductPage({ params }: Props) {
       </Breadcrumb>
 
       <ProductDetail key={product.id} product={product}>
-        <UMayLike className="my-12 sm:my-20" products={Array.from(others.values()).slice(0, 8)} />
+        {product.inStock && others[0] && <Bundle className={block} products={[product, others[0]]} />}
+        <Reviews className={block} rating={product.rating} {...reviews} />
+        {others.length > 0 && (
+          <section className={block}>
+            <SectionHeading title="Có thể bạn cũng thích" href="/tat-ca" />
+            <ProductRow products={others.slice(0, 8)} />
+          </section>
+        )}
+        <RecentlyViewed className={block} exclude={product.id} />
+        <div className="h-12 sm:h-16" />
       </ProductDetail>
-    </div>
+    </ProductColorsProvider>
   );
 }

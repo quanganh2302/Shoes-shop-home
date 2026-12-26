@@ -49,10 +49,7 @@ const HomePage = async () => {
       {bestSellers.length > 0 && (
         <section className={block}>
           <SectionHeading title="Bán chạy" href="/tat-ca" />
-          <ProductRow
-            products={bestSellers.map((b) => b.product)}
-            sold={Object.fromEntries(bestSellers.map((b) => [b.product.id, b.sold]))}
-          />
+          <ProductRow products={bestSellers} />
         </section>
       )}
 

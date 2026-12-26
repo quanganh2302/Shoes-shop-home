@@ -117,6 +117,7 @@ model Product {
   // Các màu của cùng một mẫu giày là các Product có chung modelCode
   modelCode            String?
   orderItems           OrderItem[]
+  reviews              Review[]
   qty_in_stoke         Decimal?               @default(0)
   description          String
   images               String[]
@@ -204,10 +205,14 @@ model Order {
   note          String?
   subtotal      Int
   shippingFee   Int
+  // Mã đã dùng và số tiền được giảm, chụp lại lúc đặt
+  couponCode    String?
+  discount      Int           @default(0)
   total         Int
   User          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
   userId        String?
   items         OrderItem[]
+  events        OrderEvent[]
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
@@ -227,7 +232,63 @@ model OrderItem {
   image     String
   unitPrice Int
   quantity  Int
+  Review    Review?
 
   @@index([orderId])
   @@index([productId])
+}
+
+// Mỗi lần đơn đổi trạng thái là một dòng, dùng cho dòng thời gian của đơn
+model OrderEvent {
+  id        String      @id @default(uuid())
+  Order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   String
+  status    OrderStatus
+  createdAt DateTime    @default(now())
+
+  @@index([orderId])
+}
+
+enum CouponKind {
+  PERCENT
+  FIXED
+}
+
+model Coupon {
+  id          String     @id @default(uuid())
+  code        String     @unique
+  description String
+  kind        CouponKind
+  // Phần trăm (1-100) hoặc số tiền VNĐ, tuỳ kind
+  value       Int
+  maxDiscount Int?
+  minSubtotal Int        @default(0)
+  usageLimit  Int?
+  usedCount   Int        @default(0)
+  // false: chỉ ai có mã mới dùng được, không hiện sẵn ở giỏ hàng
+  isPublic    Boolean    @default(true)
+  startDate   DateTime
+  endDate     DateTime
+  createdAt   DateTime   @default(now())
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+}
+
+// Chỉ tạo được từ một dòng hàng của đơn đã hoàn thành, mỗi dòng một đánh giá
+model Review {
+  id          String       @id @default(uuid())
+  Product     Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId   String
+  OrderItem   OrderItem    @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  orderItemId String       @unique
+  rating      Int
+  comment     String
+  status      ReviewStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+
+  @@index([productId, status])
 }

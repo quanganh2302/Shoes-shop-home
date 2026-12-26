@@ -27,11 +27,20 @@ const ProductGallery: React.FC<{ images: string[]; alt: string }> = ({ images, a
         <CarouselContent>
           {images.map((src, i) => (
             <CarouselItem key={src}>
+              <div
+                className="group/zoom cursor-zoom-in overflow-hidden rounded-lg"
+                onPointerMove={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  const box = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty("--zoom", `${((e.clientX - box.left) / box.width) * 100}% ${((e.clientY - box.top) / box.height) * 100}%`);
+                }}
+              >
               <img
                 src={assetUrl(src)}
                 alt={`${alt}, ảnh ${i + 1}`}
-                className="aspect-square w-full rounded-lg object-cover object-center"
+                className="aspect-square w-full object-cover object-center transition-transform duration-200 [transform-origin:var(--zoom,center)] [@media(hover:hover)]:group-hover/zoom:scale-[1.8]"
               />
+              </div>
             </CarouselItem>
           ))}
         </CarouselContent>

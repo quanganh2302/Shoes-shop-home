@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Package, Boxes, Tags, Layers, ListTree, Award, Footprints, Palette, Ruler, Users, TicketPercent, UserRound, Shield, ReceiptText, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, Package, Boxes, Tags, Layers, ListTree, Award, Footprints, Palette, Ruler, Users, TicketPercent, BadgePercent, Star, UserRound, Shield, ReceiptText, type LucideIcon } from "lucide-react";
 
 type Item = { label: string; path: string; icon: LucideIcon };
 const groups: { title?: string; items: Item[] }[] = [
@@ -13,7 +13,10 @@ const groups: { title?: string; items: Item[] }[] = [
     { label: "Kiểu dáng", path: "styles", icon: Footprints }, { label: "Màu sắc", path: "colors", icon: Palette },
     { label: "Size", path: "sizes", icon: Ruler }, { label: "Giới tính", path: "genders", icon: Users },
   ] },
-  { items: [{ label: "Khuyến mãi", path: "promotions", icon: TicketPercent }] },
+  { title: "Bán hàng", items: [
+    { label: "Khuyến mãi", path: "promotions", icon: TicketPercent }, { label: "Mã giảm giá", path: "coupons", icon: BadgePercent },
+    { label: "Đánh giá", path: "reviews", icon: Star },
+  ] },
   { title: "Khách hàng", items: [{ label: "Người dùng", path: "users", icon: UserRound }, { label: "Vai trò", path: "roles", icon: Shield }] },
 ];
 export function MainNav({ onNavigate, pendingCount = 0 }: { onNavigate?: () => void; pendingCount?: number }) {

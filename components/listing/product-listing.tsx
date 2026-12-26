@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
+import { ProductColorsProvider } from "@/components/blocks/product-card/product-colors";
 import ProductCard from "@/components/blocks/product-card/product-card";
 import PageBreadcrumb, { Crumb } from "@/components/layout/page-breadcrumb";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ import { formatVnd } from "@/lib/format";
 import { ShopProduct } from "@/lib/shop-types";
 import { cn } from "@/lib/utils";
 import FilterPanel from "./filter-panel";
-import { EMPTY_FILTER, facetsOf, FilterState, filterProducts, ListKey, SortKey, SORTS, toggleValue } from "./filter";
+import { EMPTY_FILTER, facetsOf, FilterState, filterProducts, groupColors, ListKey, SortKey, SORTS, toggleValue } from "./filter";
 
 interface Props {
   title: string;
@@ -21,7 +22,8 @@ interface Props {
   breadcrumb: Crumb[];
 }
 
-const PAGE_SIZES = [8, 12, 24];
+const PAGE_SIZES = [12, 24, 48];
+const GROUP_FROM = 6;
 const LIST_KEYS: ListKey[] = ["types", "brands", "colors", "sizes", "collections"];
 const soft = "font-futura text-base bg-primary-primary50 border-none hover:bg-primary-primary200 text-foreground";
 
@@ -34,7 +36,12 @@ const ProductListing = ({ title, products, categories, breadcrumb }: Props) => {
   const top = useRef<HTMLDivElement>(null);
 
   const facets = useMemo(() => facetsOf(products), [products]);
-  const results = useMemo(() => filterProducts(products, filter, sort), [products, filter, sort]);
+  // Đủ nhiều mẫu thì mỗi mẫu một thẻ (đổi màu ngay trên thẻ); ít mẫu thì mỗi màu một thẻ cho đỡ trống.
+  const grouped = useMemo(() => groupColors(products).length >= GROUP_FROM, [products]);
+  const results = useMemo(() => {
+    const found = filterProducts(products, filter, sort);
+    return grouped ? groupColors(found) : found;
+  }, [products, filter, sort, grouped]);
 
   const pages = Math.max(1, Math.ceil(results.length / perPage));
   const current = Math.min(page, pages);
@@ -66,13 +73,16 @@ const ProductListing = ({ title, products, categories, breadcrumb }: Props) => {
       : []),
   ];
 
+  const unit = grouped ? "mẫu giày" : "sản phẩm";
+
   return (
+    <ProductColorsProvider products={products}>
     <div ref={top} className="container py-4 scroll-mt-28">
       <PageBreadcrumb items={breadcrumb} />
       <div className="flex flex-wrap items-end justify-between gap-4 mt-4">
         <div>
           <h1 className="font-futura font-semibold md:text-[40px] text-[32px] leading-tight">{title}</h1>
-          <p className="font-futura text-sm text-gray" aria-live="polite">{results.length} sản phẩm</p>
+          <p className="font-futura text-sm text-gray" aria-live="polite">{results.length} {unit}</p>
         </div>
         <div className="flex items-center gap-2">
           <Select
@@ -93,7 +103,7 @@ const ProductListing = ({ title, products, categories, breadcrumb }: Props) => {
               ))}
             </SelectContent>
           </Select>
-          <Button onClick={() => setOpen(true)} className={soft}>
+          <Button onClick={() => setOpen(true)} className={cn(soft, "lg:hidden")}>
             <SlidersHorizontal className="w-4 h-4 mr-2" />
             Bộ lọc
           </Button>
@@ -114,8 +124,14 @@ const ProductListing = ({ title, products, categories, breadcrumb }: Props) => {
         </div>
       )}
 
+      <div className="mt-6 lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <aside aria-label="Bộ lọc" className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-2">
+        <p className="border-b border-borderLine pb-3 font-futura text-lg font-bold">Bộ lọc</p>
+        <FilterPanel facets={facets} filter={filter} onChange={changeFilter} />
+      </aside>
+      <div className="min-w-0">
       {chips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 mt-4">
+        <div className="flex flex-wrap items-center gap-2 mb-4">
           {chips.map((chip) => (
             <button
               key={chip.id}
@@ -135,7 +151,7 @@ const ProductListing = ({ title, products, categories, breadcrumb }: Props) => {
       )}
 
       {visible.length > 0 ? (
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-8 mt-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-6">
           {visible.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -200,6 +216,9 @@ const ProductListing = ({ title, products, categories, breadcrumb }: Props) => {
         </div>
       )}
 
+      </div>
+      </div>
+
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent className="w-full sm:max-w-md flex flex-col p-0" aria-describedby={undefined}>
           <div className="flex items-center justify-between px-6 py-4 border-b border-borderLine">
@@ -216,12 +235,13 @@ const ProductListing = ({ title, products, categories, breadcrumb }: Props) => {
               Xoá bộ lọc
             </Button>
             <Button className="grow" onClick={() => setOpen(false)}>
-              Xem {results.length} sản phẩm
+              Xem {results.length} {unit}
             </Button>
           </div>
         </SheetContent>
       </Sheet>
     </div>
+    </ProductColorsProvider>
   );
 };
 

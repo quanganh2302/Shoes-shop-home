@@ -47,6 +47,33 @@ const PROMOTIONS = [
   { name: "Cuối mùa", description: "Giảm 30% mẫu cuối mùa", rate: 30, days: 10 },
 ];
 
+const COUPONS: Omit<Prisma.CouponCreateManyInput, "startDate" | "endDate">[] = [
+  { code: "WONDERS10", description: "Giảm 10%, tối đa 200.000 ₫", kind: "PERCENT", value: 10, maxDiscount: 200000, minSubtotal: 500000 },
+  { code: "GIAM100K", description: "Giảm 100.000 ₫", kind: "FIXED", value: 100000, minSubtotal: 1500000, usageLimit: 100 },
+];
+
+const STEPS: OrderStatus[] = ["PENDING", "CONFIRMED", "SHIPPING", "COMPLETED"];
+
+// Nội dung minh hoạ, gắn với các đơn mẫu đã hoàn thành
+const SAMPLE_REVIEWS: [number, string][] = [
+  [5, "Giày đúng như hình, đi vừa chân. Đóng gói cẩn thận."],
+  [5, "Đế êm, đi cả ngày không mỏi. Sẽ mua thêm màu khác."],
+  [5, "Giao nhanh, màu ngoài đẹp hơn trong ảnh."],
+  [4, "Giày đẹp, form hơi ôm. Chân bè nên lấy lên một size."],
+  [4, "Chất lượng tốt so với giá. Dây giày hơi dài."],
+  [4, "Đi êm, dễ phối đồ. Hộp bị móp một góc khi giao."],
+  [3, "Giày ổn nhưng giao chậm hơn dự kiến một ngày."],
+  [5, "Mua tặng người nhà, ai cũng khen đẹp."],
+  [5, "Shop tư vấn size chuẩn, đi vừa ngay từ lần đầu."],
+  [5, "Đường may gọn, không có mùi keo."],
+  [4, "Nhẹ chân, thoáng. Mấy ngày đầu hơi cứng ở gót."],
+  [4, "Màu dễ phối, mang đi làm cũng hợp."],
+  [3, "Đi được nhưng lót giày hơi mỏng."],
+  [5, "Đã mua đôi thứ hai, vẫn hài lòng."],
+  [5, "Đế bám tốt, trời mưa đi không trơn."],
+  [4, "Đúng mô tả. Mong có thêm màu mới."],
+];
+
 const CUSTOMERS = [
   ["Nguyễn Minh Anh", "0900000101", "12 Nguyễn Trãi, Thanh Xuân, Hà Nội"],
   ["Trần Gia Huy", "0900000102", "45 Lê Lợi, Quận 1, TP. Hồ Chí Minh"],
@@ -122,6 +149,10 @@ export async function seedDemo(prisma: PrismaClient) {
       GIVEN_NAMES.map((given, j) => [`${surname} ${given}`, `09000002${String(i * GIVEN_NAMES.length + j).padStart(2, "0")}`, CUSTOMERS[(i + j) % CUSTOMERS.length][2]])
     ),
   ];
+  // Bộ số riêng để không làm đổi các con số doanh thu đang có
+  const extra = makeRandom(11);
+  const events: Prisma.OrderEventCreateManyInput[] = [];
+  const reviews: Prisma.ReviewCreateManyInput[] = [];
   const orders: Prisma.OrderCreateManyInput[] = [];
   const orderItems: Prisma.OrderItemCreateManyInput[] = [];
   for (let n = 0; n < ORDER_COUNT; n++) {
@@ -140,11 +171,30 @@ export async function seedDemo(prisma: PrismaClient) {
       const unitPrice = Math.round((p.price * (100 - rate)) / 100 / 1000) * 1000;
       const quantity = random() < 0.2 ? 2 : 1;
       subtotal += unitPrice * quantity;
+      const itemId = randomUUID();
+      const reviewedAt = createdAt.getTime() + (4 + extra() * 5) * DAY;
+      if (status === "COMPLETED" && reviewedAt < now && extra() < 0.3) {
+        // Bước 5 trên 16 câu: một mẫu giày không lặp lại câu nào trong 16 đánh giá đầu
+        const told = reviews.filter((r) => products.find((x) => x.id === r.productId)!.modelCode === p.modelCode).length;
+        const sample = SAMPLE_REVIEWS[(told * 5 + MODELS.findIndex((m) => m.code === p.modelCode) * 3) % SAMPLE_REVIEWS.length];
+        reviews.push({
+          productId: p.id, orderItemId: itemId, rating: sample[0], comment: sample[1], createdAt: new Date(reviewedAt),
+          // Để vài đánh giá mới nhất chờ duyệt cho phần demo trong admin
+          status: reviews.length < 3 ? "PENDING" : "APPROVED",
+        });
+      }
       orderItems.push({
-        orderId, productId: p.id, name: p.name, colorName: colors.find((c) => c.id === p.colorId)!.name,
+        id: itemId, orderId, productId: p.id, name: p.name, colorName: colors.find((c) => c.id === p.colorId)!.name,
         sizeValue: pick(MODELS.find((m) => m.code === p.modelCode)!.sizes), image: p.avatarURL, unitPrice, quantity,
       });
     }
+    const passed: OrderStatus[] =
+      status === "CANCELLED" ? ["PENDING", "CANCELLED"] : STEPS.slice(0, STEPS.indexOf(status) + 1);
+    passed.forEach((s, i) => {
+      // Đơn mới thì các bước dồn trong khoảng thời gian đã có, không vượt quá hiện tại
+      const at = createdAt.getTime() + Math.min([0, 0.15, 1, 3][i] * DAY, ((now - createdAt.getTime()) * i) / passed.length);
+      events.push({ orderId, status: s, createdAt: new Date(at) });
+    });
     const shippingFee = shippingFor(subtotal);
     orders.push({
       id: orderId, code: `WDDEMO${String(1000 + ORDER_COUNT - n)}`, status, paymentMethod,
@@ -161,6 +211,7 @@ export async function seedDemo(prisma: PrismaClient) {
       await tx.gender.deleteMany();
       await tx.collection.deleteMany();
       await tx.promotion.deleteMany();
+      await tx.coupon.deleteMany();
       await tx.style.deleteMany();
       await tx.brand.deleteMany();
       await tx.color.deleteMany();
@@ -182,6 +233,11 @@ export async function seedDemo(prisma: PrismaClient) {
       });
       await tx.order.createMany({ data: orders });
       await tx.orderItem.createMany({ data: orderItems });
+      await tx.orderEvent.createMany({ data: events });
+      await tx.review.createMany({ data: reviews });
+      await tx.coupon.createMany({
+        data: COUPONS.map((c) => ({ ...c, startDate: new Date(now - DAY), endDate: new Date(now + 365 * DAY) })),
+      });
     },
     { timeout: 45_000, maxWait: 10_000 }
   );

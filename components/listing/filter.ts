@@ -3,7 +3,7 @@ import { ShopProduct } from "@/lib/shop-types";
 
 export const SORTS = [
   { value: "newest", label: "Mới nhất" },
-  { value: "featured", label: "Nổi bật" },
+  { value: "sold", label: "Bán chạy" },
   { value: "price-asc", label: "Giá: Thấp đến cao" },
   { value: "price-desc", label: "Giá: Cao đến thấp" },
   { value: "discount", label: "Giảm giá nhiều nhất" },
@@ -31,7 +31,7 @@ const anyOf = (selected: readonly string[], values: string[]) =>
 
 const compare: Record<SortKey, (a: ShopProduct, b: ShopProduct) => number> = {
   newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
-  featured: (a, b) => Number(b.isFeatured) - Number(a.isFeatured),
+  sold: (a, b) => b.sold - a.sold,
   "price-asc": (a, b) => a.finalPrice - b.finalPrice,
   "price-desc": (a, b) => b.finalPrice - a.finalPrice,
   discount: (a, b) => b.discount - a.discount,
@@ -50,6 +50,15 @@ export function filterProducts(products: ShopProduct[], f: FilterState, sort: So
     )
     .sort(compare[sort]);
 }
+
+/** Mỗi mẫu giữ màu đứng đầu: khi đang lọc màu thì đó là màu khớp bộ lọc. */
+export const groupColors = (products: ShopProduct[]) => {
+  const seen = new Set<string>();
+  return products.filter((p) => {
+    const model = p.modelCode ?? p.id;
+    return !seen.has(model) && !!seen.add(model);
+  });
+};
 
 const unique = (values: string[]) => Array.from(new Set(values));
 const byName = (a: string, b: string) => a.localeCompare(b, "vi");

@@ -25,6 +25,9 @@ const same = (l: CartLine, id: string, size: string) => l.productId === id && l.
 
 interface CartState {
   lines: CartLine[];
+  /** Mã giảm giá đang gắn với giỏ */
+  coupon: string | null;
+  setCoupon: (code: string | null) => void;
   /** Ngăn kéo giỏ hàng trên header */
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -49,6 +52,8 @@ export const useCart = create<CartState>()(
   persist(
     (set) => ({
       lines: [],
+      coupon: null,
+      setCoupon: (coupon) => set({ coupon }),
       open: false,
       setOpen: (open) => set({ open }),
       add: (product, size, quantity = 1) =>
@@ -69,9 +74,9 @@ export const useCart = create<CartState>()(
             return line ? [line] : [];
           }),
         })),
-      clear: () => set({ lines: [] }),
+      clear: () => set({ lines: [], coupon: null }),
     }),
-    { name: "wonders-cart", partialize: ({ lines }) => ({ lines }) }
+    { name: "wonders-cart", partialize: ({ lines, coupon }) => ({ lines, coupon }) }
   )
 );
 

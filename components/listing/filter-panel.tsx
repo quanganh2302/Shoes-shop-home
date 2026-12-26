@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { Check } from "lucide-react";
 import CheckBoxCustom from "@/components/blocks/check-box";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -22,6 +23,8 @@ const Section = ({ value, title, children }: { value: string; title: string; chi
 );
 
 const FilterPanel = ({ facets, filter, onChange }: Props) => {
+  // Bộ lọc có thể được vẽ hai nơi (cột trái và ngăn kéo) nên id phải khác nhau
+  const uid = useId();
   const toggle = (key: ListKey, value: string) => onChange(toggleValue(filter, key, value));
 
   const checkList = (key: ListKey, options: string[]) => (
@@ -29,7 +32,7 @@ const FilterPanel = ({ facets, filter, onChange }: Props) => {
       {options.map((option) => (
         <CheckBoxCustom
           key={option}
-          id={`${key}-${option}`}
+          id={`${uid}-${key}-${option}`}
           checked={filter[key].includes(option)}
           onCheckedChange={() => toggle(key, option)}
         >
@@ -43,7 +46,7 @@ const FilterPanel = ({ facets, filter, onChange }: Props) => {
   const price = filter.price ?? facets.price;
 
   return (
-    <Accordion type="multiple" defaultValue={["types", "sizes"]} className="w-full">
+    <Accordion type="multiple" defaultValue={["types", "sizes", "colors", "price"]} className="w-full">
       <Section value="types" title="Loại giày">{checkList("types", facets.types)}</Section>
       <Section value="brands" title="Thương hiệu">{checkList("brands", facets.brands)}</Section>
       <Section value="colors" title="Màu sắc">

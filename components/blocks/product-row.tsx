@@ -7,19 +7,13 @@ import { cn } from "@/lib/utils";
 
 const arrow = "top-[35%] z-20 h-10 w-10 bg-background shadow hover:bg-primary hover:text-primary-foreground disabled:hidden";
 
-interface Props {
-  products: ShopProduct[];
-  /** Số đôi đã bán, theo id sản phẩm */
-  sold?: Record<string, number>;
-}
-
 /** Hàng sản phẩm vuốt ngang. */
-const ProductRow = ({ products, sold }: Props) => (
+const ProductRow = ({ products }: { products: ShopProduct[] }) => (
   <Carousel opts={{ align: "start" }}>
     <CarouselContent className="-ml-3">
       {products.map((product) => (
         <CarouselItem key={product.id} className="mb-2 basis-[46%] pl-3 sm:basis-1/3 lg:basis-1/4 xl:basis-1/5">
-          <ProductCard product={product} sold={sold?.[product.id]} />
+          <ProductCard product={product} />
         </CarouselItem>
       ))}
     </CarouselContent>

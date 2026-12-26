@@ -50,13 +50,27 @@ export async function getShopProducts(query: ProductQuery = {}): Promise<ShopPro
   });
 
   const codes = Array.from(new Set(rows.flatMap((r) => (r.modelCode ? [r.modelCode] : []))));
-  const siblings = codes.length
-    ? await prismadb.product.findMany({
-        where: { modelCode: { in: codes }, isArchived: false },
-        select: { id: true, modelCode: true, avatarURL: true, Color: true, category: { select: { slug: true } } },
-        orderBy: { SKU: "asc" },
-      })
-    : [];
+  const sameModel = { OR: [{ modelCode: { in: codes } }, { id: { in: rows.map((r) => r.id) } }] };
+  const [siblings, soldRows, ratingRows] = await Promise.all([
+    codes.length
+      ? prismadb.product.findMany({
+          where: { modelCode: { in: codes } },
+          select: { id: true, modelCode: true, avatarURL: true, isArchived: true, Color: true, category: { select: { slug: true } } },
+          orderBy: { SKU: "asc" },
+        })
+      : [],
+    prismadb.orderItem.groupBy({
+      by: ["productId"],
+      where: { Product: sameModel, Order: { status: { not: "CANCELLED" } } },
+      _sum: { quantity: true },
+    }),
+    prismadb.review.groupBy({
+      by: ["productId"],
+      where: { Product: sameModel, status: "APPROVED" },
+      _sum: { rating: true },
+      _count: { _all: true },
+    }),
+  ]);
 
   let products = rows.map((row): ShopProduct => {
     const price = Number(row.price);
@@ -64,7 +78,10 @@ export async function getShopProducts(query: ProductQuery = {}): Promise<ShopPro
     const sizes = row.productItem
       .map((i) => ({ size: i.sizeValue, stock: Number(i.qty_in_stoke) }))
       .sort((a, b) => Number(a.size) - Number(b.size));
-    const group = row.modelCode ? siblings.filter((s) => s.modelCode === row.modelCode) : [row];
+    const group = row.modelCode ? siblings.filter((s) => s.modelCode === row.modelCode) : [{ ...row, isArchived: false }];
+    const ids = group.map((g) => g.id);
+    const ratings = ratingRows.filter((r) => ids.includes(r.productId));
+    const count = ratings.reduce((n, r) => n + r._count._all, 0);
     return {
       id: row.id,
       href: hrefOf(row),
@@ -86,9 +103,11 @@ export async function getShopProducts(query: ProductQuery = {}): Promise<ShopPro
       collections: row.ProductAndCollection.map((c) => c.Collection.name),
       sizes,
       inStock: sizes.some((s) => s.stock > 0),
+      sold: soldRows.filter((r) => ids.includes(r.productId!)).reduce((n, r) => n + (r._sum.quantity ?? 0), 0),
+      rating: { count, average: count ? Math.round((ratings.reduce((n, r) => n + (r._sum.rating ?? 0), 0) / count) * 10) / 10 : 0 },
       isFeatured: row.isFeatured,
       createdAt: row.createdAt.toISOString(),
-      variants: group.map((g) => ({
+      variants: group.filter((g) => !g.isArchived).map((g) => ({
         id: g.id,
         href: hrefOf(g),
         colorName: g.Color.name,
@@ -117,3 +136,16 @@ export const getShopCategories = () =>
     select: { id: true, name: true, slug: true, genderName: true },
     orderBy: { name: "asc" },
   });
+
+export const modelOf = (p: ShopProduct) => p.modelCode ?? p.id;
+
+/** Mỗi mẫu giày chỉ giữ màu đứng đầu danh sách. */
+export const oneColorEach = (products: ShopProduct[]) =>
+  products.filter((p, i) => products.findIndex((x) => modelOf(x) === modelOf(p)) === i);
+
+/** Mẫu bán chạy chưa có trong giỏ, mỗi mẫu một màu. */
+export async function getSuggestions(cartIds: string[]) {
+  const products = await getShopProducts();
+  const inCart = products.filter((p) => cartIds.includes(p.id)).map(modelOf);
+  return oneColorEach(products.filter((p) => p.inStock && !inCart.includes(modelOf(p)))).sort((a, b) => b.sold - a.sold);
+}

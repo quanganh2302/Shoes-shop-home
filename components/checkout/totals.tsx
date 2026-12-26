@@ -18,7 +18,7 @@ export const FreeShipProgress = ({ subtotal }: { subtotal: number }) => (
   </div>
 );
 
-export const Totals = ({ subtotal, shippingFee, total }: { subtotal: number; shippingFee: number; total: number }) => (
+export const Totals = ({ subtotal, shippingFee, discount = 0, total }: { subtotal: number; shippingFee: number; discount?: number; total: number }) => (
   <dl className="space-y-2 text-sm">
     <div className="flex justify-between gap-4">
       <dt>Tạm tính</dt>
@@ -28,6 +28,12 @@ export const Totals = ({ subtotal, shippingFee, total }: { subtotal: number; shi
       <dt>Phí vận chuyển</dt>
       <dd>{shippingFee ? formatVnd(shippingFee) : "Miễn phí"}</dd>
     </div>
+    {discount > 0 && (
+      <div className="flex justify-between gap-4 text-primary">
+        <dt>Mã giảm giá</dt>
+        <dd>-{formatVnd(discount)}</dd>
+      </div>
+    )}
     <div className="flex justify-between gap-4 border-t border-borderLine pt-3 text-base font-bold">
       <dt>Tổng cộng</dt>
       <dd>{formatVnd(total)}</dd>

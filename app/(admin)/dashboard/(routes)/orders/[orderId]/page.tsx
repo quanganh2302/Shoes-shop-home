@@ -12,7 +12,7 @@ import { Button } from "@/admin/components/ui/button";
 import { formatDateTime } from "@/admin/lib/format";
 
 export default async function OrderPage({ params }: { params: { orderId: string } }) {
-  const order = await prismadb.order.findUnique({ where: { id: params.orderId }, include: { items: true } });
+  const order = await prismadb.order.findUnique({ where: { id: params.orderId }, include: { items: true, events: { orderBy: { createdAt: "asc" } } } });
   if (!order) notFound();
 
   const customer = [
@@ -67,12 +67,19 @@ export default async function OrderPage({ params }: { params: { orderId: string 
               <dt className="text-[#68708d]">Phí vận chuyển</dt>
               <dd>{order.shippingFee ? formatVnd(order.shippingFee) : "Miễn phí"}</dd>
             </div>
+            {order.discount > 0 && (
+              <div className="flex justify-between">
+                <dt className="text-[#68708d]">Mã giảm giá {order.couponCode}</dt>
+                <dd>-{formatVnd(order.discount)}</dd>
+              </div>
+            )}
             <div className="flex justify-between text-base font-bold">
               <dt>Tổng cộng</dt>
               <dd>{formatVnd(order.total)}</dd>
             </div>
           </dl>
         </section>
+        <div className="space-y-5">
         <section className={`${panel} h-fit p-6`}>
           <h2 className="text-lg font-bold">Khách hàng</h2>
           <dl className="mt-4 space-y-3 text-sm">
@@ -84,6 +91,18 @@ export default async function OrderPage({ params }: { params: { orderId: string 
             ))}
           </dl>
         </section>
+        <section className={`${panel} h-fit p-6`}>
+          <h2 className="text-lg font-bold">Lịch sử đơn</h2>
+          <ol className="mt-4 space-y-3 text-sm">
+            {order.events.map((event) => (
+              <li key={event.id} className="flex items-center justify-between gap-3">
+                <StatusBadge status={event.status} />
+                <span className="text-[#68708d]">{formatDateTime(event.createdAt)}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+        </div>
       </div>
     </Page>
   );

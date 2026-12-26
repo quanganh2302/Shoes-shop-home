@@ -1,4 +1,4 @@
-import { getShopCategories, getShopProducts } from "@/lib/shop";
+import { getShopCategories, getShopProducts, oneColorEach } from "@/lib/shop";
 import GenderHero from "./gender-hero";
 import ProductListing from "./product-listing";
 
@@ -29,16 +29,17 @@ const GenderPage = async ({ gender }: { gender: keyof typeof GENDERS }) => {
 
   return (
     <>
-      <GenderHero title={title} products={products} {...hero} />
-      <div id="san-pham" className="scroll-mt-20">
-        <ProductListing
-          key={gender}
-          title={title}
-          products={products}
-          categories={categories.filter((c) => c.genderName === gender)}
-          breadcrumb={[{ label: gender }]}
-        />
-      </div>
+      <GenderHero
+        {...hero}
+        bestSellers={oneColorEach(products.filter((p) => p.inStock && p.sold > 0)).sort((a, b) => b.sold - a.sold).slice(0, 3)}
+      />
+      <ProductListing
+        key={gender}
+        title={title}
+        products={products}
+        categories={categories.filter((c) => c.genderName === gender)}
+        breadcrumb={[{ label: gender }]}
+      />
     </>
   );
 };

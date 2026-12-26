@@ -3,6 +3,7 @@ import { randomInt } from "crypto";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import prismadb from "@/lib/prismadb";
+import { couponDiscount, couponProblem, normalizeCode } from "@/lib/coupon";
 import { activeDiscount, discounted } from "@/lib/shop";
 import { OrderStatusKey, ShopOrder, shippingFor } from "@/lib/shop-types";
 
@@ -15,6 +16,7 @@ export const orderInput = z.object({
   address: z.string().trim().min(8, "Vui lòng nhập địa chỉ đầy đủ").max(300),
   note: z.string().trim().max(500).optional(),
   paymentMethod: z.enum(["COD", "BANK"]),
+  couponCode: z.string().trim().max(30).optional(),
   items: z
     .array(z.object({ productId: z.string(), size: z.string(), quantity: z.number().int().min(1).max(10) }))
     .min(1, "Giỏ hàng đang trống")
@@ -66,6 +68,19 @@ export async function createOrder(input: z.infer<typeof orderInput>, userId?: st
       }
       const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
       const shippingFee = shippingFor(subtotal);
+      let coupon: { code: string; discount: number } | null = null;
+      if (input.couponCode) {
+        const found = await tx.coupon.findUnique({ where: { code: normalizeCode(input.couponCode) } });
+        const problem = couponProblem(found, subtotal);
+        if (!found || problem) throw new OrderError(problem ?? "Mã giảm giá không đúng");
+        // Điều kiện usedCount chặn hai đơn cùng lúc dùng quá số lượt.
+        const { count } = await tx.coupon.updateMany({
+          where: { id: found.id, ...(found.usageLimit === null ? {} : { usedCount: { lt: found.usageLimit } }) },
+          data: { usedCount: { increment: 1 } },
+        });
+        if (count !== 1) throw new OrderError("Mã giảm giá đã hết lượt dùng");
+        coupon = { code: found.code, discount: couponDiscount(found, subtotal) };
+      }
       // Phiên đăng nhập có thể còn hạn dù tài khoản đã bị xoá: khi đó lưu như khách vãng lai.
       const owner = userId ? await tx.user.findUnique({ where: { id: userId }, select: { id: true } }) : null;
       return tx.order.create({
@@ -79,9 +94,12 @@ export async function createOrder(input: z.infer<typeof orderInput>, userId?: st
           paymentMethod: input.paymentMethod,
           subtotal,
           shippingFee,
-          total: subtotal + shippingFee,
+          couponCode: coupon?.code,
+          discount: coupon?.discount ?? 0,
+          total: subtotal - (coupon?.discount ?? 0) + shippingFee,
           userId: owner?.id,
           items: { create: items },
+          events: { create: { status: "PENDING" } },
         },
         select: { code: true },
       });
@@ -109,7 +127,11 @@ export async function changeOrderStatus(id: string, next: OrderStatusKey) {
       data: { status: next, ...(next === "COMPLETED" ? { isPaid: true } : {}) },
     });
     if (count !== 1) throw new OrderError("Đơn vừa được người khác cập nhật, hãy tải lại trang");
+    await tx.orderEvent.create({ data: { orderId: id, status: next } });
     if (next === "CANCELLED") {
+      if (order.couponCode) {
+        await tx.coupon.updateMany({ where: { code: order.couponCode, usedCount: { gt: 0 } }, data: { usedCount: { decrement: 1 } } });
+      }
       for (const item of order.items) {
         if (!item.productId) continue;
         await tx.productItem.updateMany({
@@ -122,17 +144,22 @@ export async function changeOrderStatus(id: string, next: OrderStatusKey) {
   });
 }
 
-type OrderRow = Prisma.OrderGetPayload<{ include: { items: true } }>;
-export const toShopOrder = ({ userId, updatedAt, createdAt, items, ...order }: OrderRow): ShopOrder => ({
+const orderInclude = {
+  items: { include: { Review: { select: { id: true } } } },
+  events: { orderBy: { createdAt: "asc" } },
+} satisfies Prisma.OrderInclude;
+type OrderRow = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
+export const toShopOrder = ({ userId, updatedAt, createdAt, items, events, ...order }: OrderRow): ShopOrder => ({
   ...order,
   createdAt: createdAt.toISOString(),
-  items: items.map(({ orderId, ...item }) => item),
+  events: events.map((e) => ({ status: e.status, createdAt: e.createdAt.toISOString() })),
+  items: items.map(({ orderId, Review, ...item }) => ({ ...item, reviewed: !!Review })),
 });
 
 export const getOrderByCode = async (code: string) => {
-  const order = await prismadb.order.findUnique({ where: { code: code.trim().toUpperCase() }, include: { items: true } });
+  const order = await prismadb.order.findUnique({ where: { code: code.trim().toUpperCase() }, include: orderInclude });
   return order && toShopOrder(order);
 };
 
 export const getOrdersOfUser = async (userId: string) =>
-  (await prismadb.order.findMany({ where: { userId }, include: { items: true }, orderBy: { createdAt: "desc" } })).map(toShopOrder);
+  (await prismadb.order.findMany({ where: { userId }, include: orderInclude, orderBy: { createdAt: "desc" } })).map(toShopOrder);

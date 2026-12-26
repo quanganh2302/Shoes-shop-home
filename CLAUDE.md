@@ -10,6 +10,9 @@ Toàn bộ chữ hiển thị là **tiếng Việt**, tiền là **VNĐ**.
 - `lib/home.ts` số liệu trang chủ (bán chạy, khuyến mãi sắp hết hạn, danh mục): lấy từ database, không viết số cứng, không bịa đánh giá hay lượt mua.
 - `lib/demo-seed.ts` dữ liệu mẫu · `prisma/product-images.json` ảnh theo mẫu và màu.
 
+- `lib/coupon.ts` quy tắc mã giảm giá (server luôn tính lại khi đặt) · `lib/reviews.ts` đánh giá: chỉ từ đơn đã hoàn thành, admin duyệt mới hiện · `OrderEvent` lưu giờ mỗi lần đơn đổi trạng thái.
+- `public/data/wards.json` 34 tỉnh thành và phường xã (từ provinces.open-api.vn v2, tháng 12/2026).
+
 ## Quy tắc
 - Trang bán hàng đọc dữ liệu trong server component qua `lib/shop.ts`; từ trình duyệt chỉ gọi `/api/shop/*` và `/api/auth/*` bằng `api()` trong `lib/http.ts`.
 - Mọi API khác tự động chỉ dành cho ADMIN (middleware). Admin gọi bằng `@/admin/lib/axios`.

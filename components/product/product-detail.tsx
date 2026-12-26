@@ -13,6 +13,8 @@ import { MAX_PER_LINE, useCart, useHydrated, useRecentlyViewed, useWishlist } fr
 import ButtonSelectSize from "@/components/ui/button-change-size";
 import ButtonPickedColor from "@/components/ui/button-picked-color";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import Countdown from "@/components/blocks/countdown";
+import Stars from "@/components/blocks/stars";
 import ProductGallery from "./product-gallery";
 import SizeGuide from "./size-guide";
 
@@ -114,7 +116,24 @@ const ProductDetail: React.FC<Props> = ({ product, children }) => {
             <p className="text-sm font-semibold uppercase tracking-wide text-primary">{product.brand}</p>
             <h1 className="text-3xl font-bold">{product.name}</h1>
             <p className="text-sm text-muted-foreground">Mã sản phẩm: {product.sku}</p>
+            {(product.rating.count > 0 || product.sold > 0) && (
+              <p className="flex flex-wrap items-center gap-x-2 text-sm">
+                {product.rating.count > 0 && (
+                  <a href="#danh-gia" className="flex items-center gap-1.5 underline-offset-4 hover:underline">
+                    <Stars value={product.rating.average} /> {product.rating.average.toLocaleString("vi-VN")} ({product.rating.count} đánh giá)
+                  </a>
+                )}
+                {product.rating.count > 0 && product.sold > 0 && <span aria-hidden className="text-muted-foreground">·</span>}
+                {product.sold > 0 && <span>Đã bán {product.sold} đôi</span>}
+              </p>
+            )}
             {price}
+            {product.promotion && (
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg bg-primary-primary50 px-4 py-3">
+                <span className="font-semibold">{product.promotion.name}</span>
+                <Countdown endsAt={product.promotion.endsAt} />
+              </div>
+            )}
           </div>
 
           <div>

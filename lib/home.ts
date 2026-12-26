@@ -1,37 +1,10 @@
 // Dữ liệu trang chủ: mọi con số (đã bán, hạn khuyến mãi) đều lấy từ database. Chỉ dùng ở server.
 import prismadb from "@/lib/prismadb";
-import { getShopProducts } from "@/lib/shop";
-import { ShopProduct } from "@/lib/shop-types";
-
-const modelOf = (p: ShopProduct) => p.modelCode ?? p.id;
-
-/** Mỗi mẫu giày chỉ giữ màu đứng đầu danh sách. */
-const oneColorEach = (products: ShopProduct[]) =>
-  products.filter((p, i) => products.findIndex((x) => modelOf(x) === modelOf(p)) === i);
+import { getShopProducts, oneColorEach } from "@/lib/shop";
 
 export async function getHomeData() {
-  const [products, soldRows] = await Promise.all([
-    getShopProducts(),
-    prismadb.orderItem.groupBy({
-      by: ["productId"],
-      where: { productId: { not: null }, Order: { status: { not: "CANCELLED" } } },
-      _sum: { quantity: true },
-    }),
-  ]);
-
-  const soldById = new Map(soldRows.map((r) => [r.productId, r._sum.quantity ?? 0]));
-  const soldByModel = new Map<string, number>();
-  for (const p of products) soldByModel.set(modelOf(p), (soldByModel.get(modelOf(p)) ?? 0) + (soldById.get(p.id) ?? 0));
-
-  // Bán chạy: xếp theo tổng số đôi của cả mẫu, hiện màu bán được nhiều nhất.
-  const bestSellers = oneColorEach(
-    products
-      .filter((p) => p.inStock && soldByModel.get(modelOf(p)))
-      .sort((a, b) => (soldById.get(b.id) ?? 0) - (soldById.get(a.id) ?? 0))
-  )
-    .map((product) => ({ product, sold: soldByModel.get(modelOf(product))! }))
-    .sort((a, b) => b.sold - a.sold)
-    .slice(0, 5);
+  const products = await getShopProducts();
+  const bestSellers = oneColorEach(products.filter((p) => p.inStock && p.sold > 0)).sort((a, b) => b.sold - a.sold).slice(0, 5);
 
   // Đang giảm giá: chỉ lấy (các) chương trình hết hạn sớm nhất để đồng hồ đúng với mọi đôi trong khối.
   const onSale = products.filter((p) => p.promotion && p.inStock);

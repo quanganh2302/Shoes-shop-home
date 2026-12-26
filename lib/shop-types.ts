@@ -31,6 +31,10 @@ export interface ShopProduct {
   collections: string[];
   sizes: { size: string; stock: number }[];
   inStock: boolean;
+  /** Số đôi đã bán của cả mẫu (mọi màu), trừ đơn huỷ */
+  sold: number;
+  /** Đánh giá đã duyệt của cả mẫu */
+  rating: { average: number; count: number };
   isFeatured: boolean;
   createdAt: string;
   /** Mọi màu của mẫu giày này, gồm cả màu hiện tại */
@@ -69,8 +73,12 @@ export interface ShopOrder {
   note: string | null;
   subtotal: number;
   shippingFee: number;
+  couponCode: string | null;
+  discount: number;
   total: number;
   createdAt: string;
+  /** Lần đổi trạng thái, cũ trước */
+  events: { status: OrderStatusKey; createdAt: string }[];
   items: {
     id: string;
     productId: string | null;
@@ -80,5 +88,21 @@ export interface ShopOrder {
     image: string;
     unitPrice: number;
     quantity: number;
+    reviewed: boolean;
   }[];
+}
+
+export interface ShopReview {
+  id: string;
+  author: string;
+  rating: number;
+  comment: string;
+  bought: string;
+  createdAt: string;
+}
+
+export interface ShopCoupon {
+  code: string;
+  description: string;
+  minSubtotal: number;
 }

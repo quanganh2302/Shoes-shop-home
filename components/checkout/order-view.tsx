@@ -1,4 +1,6 @@
 import { Check } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import ReviewForm from "@/components/checkout/review-form";
 import { formatDate } from "@/components/checkout/order-status";
 import { Totals } from "@/components/checkout/totals";
 import { assetUrl, formatVnd } from "@/lib/format";
@@ -8,6 +10,11 @@ const steps: OrderStatusKey[] = ["PENDING", "CONFIRMED", "SHIPPING", "COMPLETED"
 
 const OrderView = ({ order }: { order: ShopOrder }) => {
   const current = steps.indexOf(order.status);
+  const timeOf = (status: OrderStatusKey) => {
+    // Đơn đặt trước khi có dòng thời gian chỉ biết giờ đặt
+    const at = order.events.find((e) => e.status === status)?.createdAt ?? (status === "PENDING" ? order.createdAt : null);
+    return at && formatDate(at);
+  };
   const details: [string, string][] = [
     ["Người nhận", order.customerName],
     ["Số điện thoại", order.phone],
@@ -23,7 +30,7 @@ const OrderView = ({ order }: { order: ShopOrder }) => {
     <div className="space-y-8">
       {order.status === "CANCELLED" ? (
         <p className="rounded-lg border border-destructive p-4 font-semibold text-destructive">
-          Trạng thái: {ORDER_STATUS_LABEL.CANCELLED}. Đơn hàng này sẽ không được giao.
+          Trạng thái: {ORDER_STATUS_LABEL.CANCELLED}{timeOf("CANCELLED") && ` lúc ${timeOf("CANCELLED")}`}. Đơn hàng này sẽ không được giao.
         </p>
       ) : (
         <ol aria-label="Trạng thái đơn hàng" className="grid grid-cols-4 text-center text-xs sm:text-sm">
@@ -34,6 +41,7 @@ const OrderView = ({ order }: { order: ShopOrder }) => {
                 {i <= current ? <Check className="h-4 w-4" aria-hidden /> : i + 1}
               </span>
               <span className={`mt-2 block ${i === current ? "font-bold text-primary" : "text-gray"}`}>{ORDER_STATUS_LABEL[step]}</span>
+              {i <= current && timeOf(step) && <span className="block text-xs text-gray">{timeOf(step)}</span>}
             </li>
           ))}
         </ol>
@@ -43,7 +51,10 @@ const OrderView = ({ order }: { order: ShopOrder }) => {
         <section className="rounded-lg border-2 border-dashed border-primary bg-primary-primary50 p-5">
           <h2 className="text-lg font-bold">Thông tin chuyển khoản (mô phỏng)</h2>
           <p className="mt-1 text-sm font-semibold text-destructive">Đây là bản demo, vui lòng không chuyển tiền thật.</p>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+          <div className="mt-4 flex flex-wrap items-center gap-6">
+          {/* Nội dung là chữ thường, không phải mã VietQR: app ngân hàng quét sẽ không ra lệnh chuyển tiền */}
+          <QRCodeSVG value={`DEMO WONDERS - KHONG CHUYEN TIEN THAT - ${order.code} - ${order.total}`} size={148} marginSize={2} title="Mã QR mô phỏng" className="rounded-md bg-white" />
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt>Ngân hàng</dt>
             <dd className="font-semibold">Ngân hàng Demo</dd>
             <dt>Số tài khoản</dt>
@@ -53,6 +64,7 @@ const OrderView = ({ order }: { order: ShopOrder }) => {
             <dt>Nội dung</dt>
             <dd className="font-semibold">{order.code}</dd>
           </dl>
+          </div>
         </section>
       )}
 
@@ -71,13 +83,14 @@ const OrderView = ({ order }: { order: ShopOrder }) => {
                   <p className="text-gray">
                     {formatVnd(item.unitPrice)} × {item.quantity}
                   </p>
+                  {order.status === "COMPLETED" && item.productId && <ReviewForm orderCode={order.code} item={item} />}
                 </div>
                 <p className="shrink-0 font-semibold">{formatVnd(item.unitPrice * item.quantity)}</p>
               </li>
             ))}
           </ul>
           <div className="pt-4">
-            <Totals subtotal={order.subtotal} shippingFee={order.shippingFee} total={order.total} />
+            <Totals subtotal={order.subtotal} shippingFee={order.shippingFee} discount={order.discount} total={order.total} />
           </div>
         </section>
         <section className="rounded-lg p-5 shadow-cardShadow">

@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import QtyChange from "@/components/blocks/qty-change";
+import CartSuggestions from "@/components/checkout/cart-suggestions";
+import { CouponBox, useCoupon } from "@/components/checkout/coupon-box";
 import { FreeShipProgress, Totals } from "@/components/checkout/totals";
 import { useRefreshCart } from "@/components/checkout/use-refresh-cart";
 import { Button } from "@/components/ui/button";
@@ -14,6 +16,8 @@ const CartView = () => {
   const hydrated = useHydrated();
   const { lines, setQuantity, remove } = useCart();
   const { notice } = useRefreshCart();
+  const subtotal = cartSubtotal(lines);
+  const coupon = useCoupon(hydrated ? subtotal : 0);
 
   if (!hydrated) return <p className="py-16 text-center text-gray">Đang tải giỏ hàng…</p>;
   if (!lines.length) {
@@ -27,10 +31,10 @@ const CartView = () => {
     );
   }
 
-  const subtotal = cartSubtotal(lines);
   const shippingFee = shippingFor(subtotal);
 
   return (
+    <>
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section aria-label="Sản phẩm trong giỏ">
         {notice && (
@@ -88,7 +92,8 @@ const CartView = () => {
       <aside className="space-y-4 rounded-lg p-5 shadow-cardShadow">
         <h2 className="text-xl font-bold">Tóm tắt đơn hàng</h2>
         <FreeShipProgress subtotal={subtotal} />
-        <Totals subtotal={subtotal} shippingFee={shippingFee} total={subtotal + shippingFee} />
+        <CouponBox coupon={coupon} subtotal={subtotal} />
+        <Totals subtotal={subtotal} shippingFee={shippingFee} discount={coupon.discount} total={subtotal + shippingFee - coupon.discount} />
         <Button asChild className="h-12 w-full uppercase">
           <Link href="/checkout">Thanh toán</Link>
         </Button>
@@ -97,6 +102,8 @@ const CartView = () => {
         </Link>
       </aside>
     </div>
+    <CartSuggestions productIds={lines.map((l) => l.productId)} subtotal={subtotal} />
+    </>
   );
 };
 

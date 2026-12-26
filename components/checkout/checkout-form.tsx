@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import AddressFields from "@/components/checkout/address-fields";
+import { CouponBox, useCoupon } from "@/components/checkout/coupon-box";
 import { errorMessage } from "@/components/checkout/error-message";
 import { Totals } from "@/components/checkout/totals";
 import { useRefreshCart } from "@/components/checkout/use-refresh-cart";
@@ -21,22 +23,24 @@ const schema = z.object({
   customerName: z.string().trim().min(2, "Vui lòng nhập họ tên").max(80, "Họ tên tối đa 80 ký tự"),
   phone: z.string().trim().regex(/^0\d{9}$/, "Số điện thoại gồm 10 số, bắt đầu bằng 0"),
   email: z.union([z.literal(""), z.string().trim().email("Email không hợp lệ").max(120, "Email tối đa 120 ký tự")]),
-  address: z.string().trim().min(8, "Vui lòng nhập địa chỉ đầy đủ").max(300, "Địa chỉ tối đa 300 ký tự"),
+  province: z.string().trim().min(1, "Vui lòng chọn tỉnh, thành phố").max(60),
+  ward: z.string().trim().min(1, "Vui lòng chọn phường, xã").max(60),
+  street: z.string().trim().min(3, "Vui lòng nhập số nhà, tên đường").max(170, "Tối đa 170 ký tự"),
   note: z.string().trim().max(500, "Ghi chú tối đa 500 ký tự"),
   paymentMethod: z.enum(["COD", "BANK"]),
 });
 type Values = z.infer<typeof schema>;
+export type CheckoutValues = Values;
 
 const paymentHint: Record<Values["paymentMethod"], string> = {
   COD: "Thanh toán bằng tiền mặt khi nhận được hàng.",
-  BANK: "Thông tin chuyển khoản mô phỏng hiện sau khi đặt hàng.",
+  BANK: "Mã QR mô phỏng hiện sau khi đặt hàng.",
 };
 
 const fields = [
   { name: "customerName", label: "Họ và tên", type: "text", autoComplete: "name", wide: false },
   { name: "phone", label: "Số điện thoại", type: "tel", autoComplete: "tel", wide: false },
   { name: "email", label: "Email (không bắt buộc)", type: "email", autoComplete: "email", wide: true },
-  { name: "address", label: "Địa chỉ nhận hàng", type: "text", autoComplete: "street-address", wide: true },
 ] as const;
 
 const CheckoutForm = () => {
@@ -51,9 +55,12 @@ const CheckoutForm = () => {
   // Dùng ref để lần vẽ ngay sau clear() không hiện "giỏ trống".
   const placed = useRef(false);
 
+  const subtotal = cartSubtotal(lines);
+  const coupon = useCoupon(hydrated ? subtotal : 0);
+
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { customerName: "", phone: "", email: "", address: "", note: "", paymentMethod: "COD" },
+    defaultValues: { customerName: "", phone: "", email: "", province: "", ward: "", street: "", note: "", paymentMethod: "COD" },
   });
   const { getValues, setValue } = form;
 
@@ -73,8 +80,11 @@ const CheckoutForm = () => {
     setSending(true);
     setError("");
     try {
+      const { province, ward, street, ...rest } = values;
       const { code } = await api<{ code: string }>("/shop/orders", {
-        ...values,
+        ...rest,
+        address: [street, ward, province].join(", "),
+        couponCode: coupon.discount > 0 ? coupon.code : undefined,
         items: useCart.getState().lines.map(({ productId, size, quantity }) => ({ productId, size, quantity })),
       });
       placed.current = true;
@@ -82,6 +92,7 @@ const CheckoutForm = () => {
       router.replace(`/order/${code}`);
     } catch (e) {
       setError(errorMessage(e));
+      coupon.recheck();
       await refresh();
       locked.current = false;
       setSending(false);
@@ -108,7 +119,6 @@ const CheckoutForm = () => {
     );
   }
 
-  const subtotal = cartSubtotal(lines);
   const shippingFee = shippingFor(subtotal);
 
   return (
@@ -134,6 +144,7 @@ const CheckoutForm = () => {
                   )}
                 />
               ))}
+              <AddressFields form={form} />
               <FormField
                 control={form.control}
                 name="note"
@@ -185,9 +196,10 @@ const CheckoutForm = () => {
               </li>
             ))}
           </ul>
-          <Totals subtotal={subtotal} shippingFee={shippingFee} total={subtotal + shippingFee} />
+          <CouponBox coupon={coupon} subtotal={subtotal} />
+          <Totals subtotal={subtotal} shippingFee={shippingFee} discount={coupon.discount} total={subtotal + shippingFee - coupon.discount} />
           {errorBox}
-          <Button type="submit" disabled={sending} className="h-12 w-full uppercase disabled:opacity-60">
+          <Button type="submit" disabled={sending || coupon.pending} className="h-12 w-full uppercase disabled:opacity-60">
             {sending ? "Đang đặt hàng…" : "Đặt hàng"}
           </Button>
           <Link href="/cart" className="block text-center text-sm underline underline-offset-4 hover:text-primary">
