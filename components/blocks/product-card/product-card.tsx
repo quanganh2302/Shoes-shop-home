@@ -17,11 +17,13 @@ interface Props {
   className?: string;
   /** Số đôi đã bán, chỉ hiện khi có */
   sold?: number;
+  /** Ảnh vuông, bỏ nút thêm vào giỏ (dùng trong khung chấm đỏ) */
+  compact?: boolean;
 }
 
 type Mode = "idle" | "sizes" | "added";
 
-const ProductCard: React.FC<Props> = ({ product: initial, className, sold }) => {
+const ProductCard: React.FC<Props> = ({ product: initial, className, sold, compact }) => {
   const colors = useContext(ProductColors);
   const [colorId, setColorId] = useState(initial.id);
   const product = colors.get(colorId) ?? initial;
@@ -56,7 +58,7 @@ const ProductCard: React.FC<Props> = ({ product: initial, className, sold }) => 
       onMouseLeave={() => mode === "sizes" && setMode("idle")}
       onKeyDown={(e) => e.key === "Escape" && setMode("idle")}
     >
-      <div className={"relative aspect-[3/4] w-full overflow-hidden"}>
+      <div className={cn("relative w-full overflow-hidden", compact ? "aspect-square" : "aspect-[3/4]")}>
         <img
           src={assetUrl(product.avatarURL)}
           alt={`${product.name} màu ${product.color.name}`}
@@ -84,7 +86,7 @@ const ProductCard: React.FC<Props> = ({ product: initial, className, sold }) => 
           <Heart className={cn("h-5 w-5", saved && "fill-primary")} />
         </button>
 
-        {product.inStock && (
+        {!compact && product.inStock && (
           <div data-mode={mode} className={cn("absolute inset-x-2 bottom-2 z-10", MyStyle.quickAdd)}>
             {mode === "sizes" ? (
               <div className="rounded-md bg-background p-2 shadow-md">

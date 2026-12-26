@@ -49,8 +49,15 @@ export async function getHomeData() {
     }
   }
 
+  // Đôi hiện ở chấm đỏ trên ảnh phối đồ: ưu tiên giày chạy bộ nữ màu trắng cho giống ảnh.
+  const pinned =
+    products.find((p) => p.gender === "Nữ" && p.style === "Chạy bộ" && p.color.name === "Trắng" && p.inStock) ??
+    products.find((p) => p.isFeatured && p.inStock) ??
+    null;
+
   return {
     products,
+    pinned,
     bestSellers,
     deals: endsAt
       ? { endsAt, name: names.length === 1 ? names[0] : null, products: [...leads, ...ending.filter((p) => !leads.includes(p))].slice(0, 8) }

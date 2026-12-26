@@ -6,6 +6,7 @@ import ProductRow from "@/components/blocks/product-row";
 import SectionHeading from "@/components/blocks/section-heading";
 import Blog from "@/components/sections/blog";
 import Hero from "@/components/sections/hero";
+import PinSection from "@/components/sections/pin-section/pin-section";
 import ProductTabs from "@/components/sections/product-tabs";
 import RecentlyViewed from "@/components/sections/recently-viewed";
 import ShopIntro from "@/components/sections/shop-intro";
@@ -26,7 +27,7 @@ export const metadata = pageMetadata({
 const block = "mt-10 px-3 sm:mt-14 sm:px-8";
 
 const HomePage = async () => {
-  const { products, bestSellers, deals, maxDiscount, categories } = await getHomeData();
+  const { products, pinned, bestSellers, deals, maxDiscount, categories } = await getHomeData();
 
   return (
     <ProductColorsProvider products={products}>
@@ -42,6 +43,8 @@ const HomePage = async () => {
           <ProductRow products={deals.products} />
         </section>
       )}
+
+      {pinned && <PinSection product={pinned} className="mt-10 sm:mt-14" />}
 
       {bestSellers.length > 0 && (
         <section className={block}>

@@ -1,0 +1,47 @@
+.pinImage {
+  .pinPoint {
+    .pin-productCard {
+      display: none;
+    }
+    .pin-productCard.active {
+      display: block;
+      animation: fadeOut 1s;
+    }
+  }
+  .pinZoom {
+    position: absolute;
+    background-color: rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    width: 2.5rem;
+    height: 2.5rem;
+    transform: scale(0.2);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pinZoom {
+      animation: pinZoomOut 2s ease infinite;
+    }
+  }
+}
+
+@keyframes pinZoomOut {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@keyframes fadeOut {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
