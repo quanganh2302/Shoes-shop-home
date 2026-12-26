@@ -41,11 +41,8 @@ const formSchema = z.object({
   //   return await checkIfEmailIsValid(e),
 });
 
-interface Props {
-  className?: string;
-}
 
-const SignUp: React.FC<Props> = ({ className }) => {
+const SignUp = () => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -67,8 +64,7 @@ const SignUp: React.FC<Props> = ({ className }) => {
   return (
     <div
       className={cn(
-        "flex items-start justify-center md:my-20 my-12",
-        className
+        "flex items-start justify-center md:my-20 my-12"
       )}
     >
       <div className="w-7/12 sm:block hidden">

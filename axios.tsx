@@ -1,16 +1,11 @@
 import axios, { AxiosInstance, AxiosResponse } from "axios";
 
 const https: AxiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
-  // withCredentials: false,
-  // headers: {
-  //   "Access-Control-Allow-Origin": "*",
-  //   "Access-Control-Allow-Methods": "GET,PUT,POST,DELETE,PATCH,OPTIONS",
-  // },
+  // API nằm cùng app; NEXT_PUBLIC_BASE_PATH vd. /demo/shoes khi chạy dưới kat-solutions.net
+  baseURL: process.env.NEXT_PUBLIC_BASE_PATH ?? "",
 });
 
 https.interceptors.response.use((response: AxiosResponse) => {
-  const { data } = response;
   return response.data;
 });
 

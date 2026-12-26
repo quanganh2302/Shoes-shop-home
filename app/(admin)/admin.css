@@ -1,0 +1,23 @@
+@config "../../admin/tailwind.config.ts";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 225 33% 97%; --foreground: 218 27% 14%;
+    --card: 0 0% 100%; --card-foreground: 218 27% 14%;
+    --popover: 0 0% 100%; --popover-foreground: 218 27% 14%;
+    --primary: 51 98% 52%; --primary-foreground: 230 38% 5%;
+    --secondary: 225 28% 94%; --secondary-foreground: 218 27% 14%;
+    --muted: 225 28% 94%; --muted-foreground: 227 15% 43%;
+    --accent: 225 28% 94%; --accent-foreground: 218 27% 14%;
+    --destructive: 0 72% 51%; --destructive-foreground: 0 0% 100%;
+    --border: 224 22% 89%; --input: 224 22% 89%; --ring: 228 28% 24%;
+    --radius: 10px;
+  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; font-family: var(--font-inter), sans-serif; }
+  h1, h2, h3, h4 { font-family: var(--font-manrope), sans-serif; }
+}

@@ -28,11 +28,10 @@ import {
 import { Product, Category } from "@/types";
 
 interface ProductPageProps {
-  className?: string;
   params: { productId: string };
 }
 
-const ProductPage: React.FC<ProductPageProps> = ({ className, params }) => {
+const ProductPage: React.FC<ProductPageProps> = ({ params }) => {
   const [productData, setProductData] = useState<Product | null>(null);
   const [category, setCategory] = useState<Category | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -82,7 +81,7 @@ const ProductPage: React.FC<ProductPageProps> = ({ className, params }) => {
   };
 
   return (
-    <div className={cn("", className)}>
+    <div className={""}>
       {/* Bread Crumb */}
       <Breadcrumb className="xl:container">
         <BreadcrumbList>

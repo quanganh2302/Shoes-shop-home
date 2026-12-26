@@ -35,13 +35,10 @@ import BrandImg6 from "@/public/images/brand-6up-on.jpg";
 import OfficeImg from "@/public/images/office.png";
 import AvatarImg from "@/public/images/avata.jpg";
 
-interface AboutUsPageProps {
-  className?: string;
-}
 
-const AboutUsPage: React.FC<AboutUsPageProps> = ({ className }) => {
+const AboutUsPage = () => {
   return (
-    <div className={cn("", className)}>
+    <div className={""}>
       {/* Bread Crumb */}
       <div className="container">
         <Breadcrumb>
@@ -73,7 +70,7 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ className }) => {
           <div className="sm:w-1/2 w-full">
             <p className={cn(textStyle.base, "px-6 pt-2")}>
               {" "}
-              With every website, we begin with the foundation. Because it's the
+              With every website, we begin with the foundation. Because it&apos;s the
               foundation that creates a seamless and user-friendly digital
               experience, from the very first click.
             </p>
@@ -122,7 +119,7 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ className }) => {
         >
           Welcome to Lucas Web! We specialize in crafting innovative and
           visually stunning digital experiences tailored to your unique needs.
-          From startups to corporations, we're here to transform your online
+          From startups to corporations, we&apos;re here to transform your online
           presence and drive results. Join us in crafting digital excellence.
           <br />
           ESTD 2020 • CRAFTING DIGITAL EXCELLENCE
@@ -159,7 +156,7 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ className }) => {
               "sm:w-[90%] w-full sm:px-0 p-6 text-start"
             )}
           >
-            We believe that great design goes beyond aesthetics; it's about
+            We believe that great design goes beyond aesthetics; it&apos;s about
             creating intuitive and user-friendly experiences that captivate
             audiences and drive results. <br /> Every website we create is
             meticulously crafted to reflect your brand identity, engage your

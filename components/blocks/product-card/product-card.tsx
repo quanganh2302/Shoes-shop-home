@@ -20,20 +20,21 @@ interface Props {
   sizeBtn: number;
 }
 
-const ProductCard: React.FC<Props> = ({
+const ProductCard: React.FC<Props> = (props) =>
+  props.data ? <ProductCardContent {...props} /> : null;
+
+const ProductCardContent: React.FC<Props> = ({
   className,
   data,
   wishlist,
   sizeBtn,
 }) => {
-  if (!data) {
-    return null;
-  }
   const [promotionData, setPromotionData] = useState<Promotion | null>(null);
   const [productSize, setProductSize] = useState<string[]>([]);
   const [category, setCategory] = useState<Category | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   useEffect(() => {
+    if (!data.promotionId) return;
     const fetchPromotion = async () => {
       const respond = await getAPromotion(data.promotionId, setLoading);
       setPromotionData(respond);

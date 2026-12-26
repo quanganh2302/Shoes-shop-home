@@ -11,7 +11,6 @@ import styles from "@/app/main.module.scss";
 import textStyle from "@/lib/styles";
 import { Category, Gender } from "@/types";
 interface MenPageProps {
-  className?: string;
   params: { genderName: string };
 }
 import {
@@ -43,7 +42,7 @@ import ProductCard3 from "@/components/blocks/product-card-3";
 import Blog from "@/components/sections/blog";
 import ProductCard2 from "@/components/blocks/product-card-2/product-cart-2,";
 import { getCategories, getGender } from "@/actions/products/product-service";
-const MenPage: React.FC<MenPageProps> = ({ className, params }) => {
+const MenPage: React.FC<MenPageProps> = ({ params }) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [categories, setCategories] = useState<Category[] | null>();
   const [isGenderValid, setIsGenderValid] = useState<boolean>(false);
@@ -127,7 +126,7 @@ const MenPage: React.FC<MenPageProps> = ({ className, params }) => {
   //   return () => window.removeEventListener("scroll", handleScroll);
   // }, []);
   return (
-    <div className={cn("", className)}>
+    <div className={""}>
       {/* Bread Crumb */}
       {renderBreadCrumb()}
 

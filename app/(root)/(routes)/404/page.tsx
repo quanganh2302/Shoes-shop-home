@@ -3,12 +3,9 @@ import styles from "@/app/main.module.scss";
 import textStyle from "@/lib/styles";
 import TitleSection from "@/components/blocks/title-section";
 import { Button } from "@/components/ui/button";
-import { redirect } from "next/navigation";
-interface Page404Props {
-  className?: string;
-}
+import Link from "next/link";
 
-const Page404: React.FC<Page404Props> = ({ className }) => {
+const Page404 = () => {
   return (
     <div
       className={cn(
@@ -28,11 +25,11 @@ const Page404: React.FC<Page404Props> = ({ className }) => {
       </p>
       <div className={cn(styles.hoverBtn1, "mt-16")}>
         <Button
-          onClick={redirect("/")}
+          asChild
           className=" bg-transparent hover:bg-transparent uppercase"
           size={"lg"}
         >
-          Back To Home
+          <Link href="/">Back To Home</Link>
         </Button>
       </div>
     </div>

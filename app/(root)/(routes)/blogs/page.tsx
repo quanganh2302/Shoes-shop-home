@@ -1,9 +1,6 @@
 import { cn } from "@/lib/utils";
 import styles from "@/app/main.module.scss";
 import textStyle from "@/lib/styles";
-interface BlogsProps {
-  className?: string;
-}
 import BlogImg1 from "@/public/images/blog-1.jpeg";
 import {
   Breadcrumb,
@@ -31,9 +28,9 @@ import {
 } from "@/components/ui/pagination";
 
 import BlogItem from "@/components/blocks/blog-item";
-const Blogs: React.FC<BlogsProps> = ({ className }) => {
+const Blogs = () => {
   return (
-    <div className={cn("", className)}>
+    <div className={""}>
       {/* Bread Crumb */}
       <div className="container">
         <Breadcrumb>

@@ -8,7 +8,7 @@ import { X } from "lucide-react";
 interface ButtonUnSelectedProps {
   className?: string;
   children: string;
-  onClick: () => void;
+  onClick?: () => void;
 }
 
 const ButtonUnSelected: React.FC<ButtonUnSelectedProps> = ({

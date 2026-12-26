@@ -23,13 +23,10 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import InputSearch from "@/components/ui/input-search";
 import RecentPost from "@/components/blocks/recent-post";
 import InputSend from "@/components/ui/input-send";
-interface BlogPageProps {
-  className?: string;
-}
 
-const BlogPage: React.FC<BlogPageProps> = ({ className }) => {
+const BlogPage = () => {
   return (
-    <div className={cn("", className)}>
+    <div className={""}>
       {/* Bread Crumb */}
       <div className="container">
         <Breadcrumb>
@@ -115,7 +112,7 @@ const BlogPage: React.FC<BlogPageProps> = ({ className }) => {
             sensuality without shame fear or the patriarchal gaze we’re asking
             women to invite us into their most intimate space. Fashion you can
             buy, but style you possess. The key to style is learning who you
-            are, which takes years. There's no how-to road map to style.
+            are, which takes years. There&apos;s no how-to road map to style.
           </p>
           <p className={cn(textStyle.base, " mt-4")}>
             Style is the only thing you can’t buy. It’s not in a shopping bag, a

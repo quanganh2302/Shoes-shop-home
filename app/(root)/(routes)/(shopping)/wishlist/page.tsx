@@ -5,9 +5,6 @@ import styles from "@/app/main.module.scss";
 import textStyle from "@/lib/styles";
 import Product from "@/public/images/air-jordan-1-high-method-of-make-womens-shoes-3.jpeg";
 import productImg from "@/public/images/air-jordan-1-high-method-of-make-womens-shoes-3.jpeg";
-interface WishListProps {
-  className?: string;
-}
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -26,9 +23,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-const WishList: React.FC<WishListProps> = ({ className }) => {
+const WishList = () => {
   return (
-    <div className={cn("", className)}>
+    <div className={""}>
       {/* Bread Crumb */}
       <div className="container">
         <Breadcrumb>

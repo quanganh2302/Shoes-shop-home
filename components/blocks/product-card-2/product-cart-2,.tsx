@@ -3,7 +3,6 @@ import styles from "@/app/main.module.scss";
 import textStyle from "@/lib/styles";
 import myStyle from "./product-card-2.module.scss";
 import ProductImg from "@/public/images/air-jordan-1-low-se-craft-shoes.png";
-import ButtonColor from "../../ui/button-selected-color";
 import { Button } from "../../ui/button";
 import { ShoppingBasket, Star, StarHalf } from "lucide-react";
 
@@ -51,7 +50,7 @@ const ProductCard2: React.FC<ProductCard2Props> = ({ className }) => {
             <div className="flex items-center justify-start gap-1">
               <p className={cn(textStyle.base, "")}>Color :</p>
               <div className="flex items-center justify-start gap-1 flex-wrap">
-                <ButtonColor className="w-6 h-6"></ButtonColor>
+                <span className="block w-6 h-6 rounded-full border border-primary-primary200 bg-background" />
               </div>
             </div>
             <div>

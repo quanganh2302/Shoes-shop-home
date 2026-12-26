@@ -20,11 +20,8 @@ import { Input } from "@/components/ui/input";
 import styles from "@/app/main.module.scss";
 import textStyle from "@/lib/styles";
 import LoginImage from "@/components/svg/undraw_login_re_4vu2.svg";
-interface Props {
-  className?: string;
-}
 
-const Login: React.FC<Props> = ({ className }) => {
+const Login = () => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -40,8 +37,7 @@ const Login: React.FC<Props> = ({ className }) => {
   return (
     <div
       className={cn(
-        "flex items-start justify-center md:my-20 my-12",
-        className
+        "flex items-start justify-center md:my-20 my-12"
       )}
     >
       <div className="w-7/12 sm:block hidden">
