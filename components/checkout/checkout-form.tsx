@@ -15,7 +15,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { assetUrl, formatVnd } from "@/lib/format";
 import { api } from "@/lib/http";
-import { PAYMENT_LABEL, shippingFor } from "@/lib/shop-types";
+import { PAYMENT_LABEL, shippingFor, variantLabel } from "@/lib/shop-types";
 import { cartSubtotal, useCart, useHydrated } from "@/store/cart";
 
 // Cùng quy tắc với orderInput ở server (lib/orders.ts chỉ dùng được ở server).
@@ -189,7 +189,7 @@ const CheckoutForm = () => {
                 <div className="min-w-0 grow">
                   <p className="font-semibold">{line.name}</p>
                   <p className="text-gray">
-                    {line.colorName} · Size {line.size} · SL {line.quantity}
+                    {variantLabel(line.colorName, line.size)} · SL {line.quantity}
                   </p>
                 </div>
                 <p className="shrink-0">{formatVnd(line.finalPrice * line.quantity)}</p>

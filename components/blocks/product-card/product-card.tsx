@@ -6,7 +6,7 @@ import { Heart, Star, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import textStyle from "@/lib/styles";
 import { assetUrl, formatVnd } from "@/lib/format";
-import { ShopProduct } from "@/lib/shop-types";
+import { isOneSize, ShopProduct } from "@/lib/shop-types";
 import { useCart, useHydrated, useWishlist } from "@/store/cart";
 import ButtonSelectSize from "@/components/ui/button-change-size";
 import { ProductColors } from "./product-colors";
@@ -99,7 +99,7 @@ const ProductCard: React.FC<Props> = ({ product: initial, className, compact }) 
             ) : (
               <button
                 type="button"
-                onClick={() => setMode("sizes")}
+                onClick={() => (isOneSize(product.sizes) ? pickSize(product.sizes[0].size) : setMode("sizes"))}
                 disabled={mode === "added"}
                 aria-label={mode === "added" ? undefined : `Thêm ${product.name} vào giỏ hàng`}
                 className={cn(

@@ -1,5 +1,5 @@
 // Lọc và sắp xếp danh sách sản phẩm: hàm thuần, không sửa dữ liệu đầu vào.
-import { ShopProduct } from "@/lib/shop-types";
+import { bySize, ONE_SIZE, ShopProduct } from "@/lib/shop-types";
 
 export const SORTS = [
   { value: "newest", label: "Mới nhất" },
@@ -70,7 +70,7 @@ export function facetsOf(products: ShopProduct[]) {
     types: unique(products.map((p) => p.category.name)).sort(byName),
     brands: unique(products.map((p) => p.brand)).sort(byName),
     colors: Array.from(new Map(products.map((p) => [p.color.name, p.color.value] as const))),
-    sizes: unique(products.flatMap((p) => p.sizes.map((s) => s.size))).sort((a, b) => Number(a) - Number(b)),
+    sizes: unique(products.flatMap((p) => p.sizes.map((s) => s.size))).filter((s) => s !== ONE_SIZE).sort(bySize),
     collections: unique(products.flatMap((p) => p.collections)).sort(byName),
     price: (prices.length
       ? [

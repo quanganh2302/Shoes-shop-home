@@ -12,6 +12,7 @@ import Bundle from "@/components/product/bundle";
 import Reviews from "@/components/product/reviews";
 import RecentlyViewed from "@/components/sections/recently-viewed";
 import { getReviews } from "@/lib/reviews";
+import { ACCESSORIES, GROUP_HREF } from "@/lib/shop-types";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -29,8 +30,6 @@ interface Props {
 
 const loadProduct = cache(getShopProduct);
 
-const GENDER_HREF: Record<string, string> = { Nam: "/nam", Nữ: "/nu", "Trẻ em": "/tre-em" };
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await loadProduct(params.productId);
   if (!product) return { title: "Không tìm thấy sản phẩm | Wonders" };
@@ -47,15 +46,18 @@ export default async function ProductPage({ params }: Props) {
   if (!product) notFound();
 
   const [all, reviews] = await Promise.all([getShopProducts(), getReviews(product)]);
-  // Mỗi mẫu khác lấy một màu: cùng giới tính trước, rồi tới bán chạy.
+  // Mỗi mẫu khác lấy một màu: cùng nhóm hàng trước, rồi tới bán chạy.
   const others = oneColorEach(all.filter((p) => p.inStock && modelOf(p) !== modelOf(product))).sort(
     (a, b) => Number(b.gender === product.gender) - Number(a.gender === product.gender) || b.sold - a.sold
   );
+  // Mua kèm: giày đi với phụ kiện bán chạy nhất và ngược lại; shop chưa có phụ kiện thì lấy mẫu gần nhất.
+  const isAccessory = product.gender === ACCESSORIES;
+  const pair = others.filter((p) => (p.gender === ACCESSORIES) !== isAccessory).sort((a, b) => b.sold - a.sold)[0] ?? others[0];
   const block = "mt-12 px-3 sm:mt-16 xl:container";
 
   const crumbs = [
     { label: "Trang chủ", href: "/" },
-    { label: product.gender, href: GENDER_HREF[product.gender] ?? "/tat-ca" },
+    { label: product.gender, href: GROUP_HREF[product.gender] ?? "/tat-ca" },
     { label: product.category.name, href: `/${product.category.slug}` },
   ];
 
@@ -80,7 +82,7 @@ export default async function ProductPage({ params }: Props) {
       </Breadcrumb>
 
       <ProductDetail key={product.id} product={product}>
-        {product.inStock && others[0] && <Bundle className={block} products={[product, others[0]]} />}
+        {product.inStock && pair && <Bundle className={block} products={[product, pair]} />}
         <Reviews className={block} rating={product.rating} {...reviews} />
         {others.length > 0 && (
           <section className={block}>

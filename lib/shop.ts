@@ -2,7 +2,7 @@
 import { Prisma } from "@prisma/client";
 import prismadb from "@/lib/prismadb";
 import { slugify } from "@/lib/format";
-import { ShopProduct } from "@/lib/shop-types";
+import { bySize, ShopProduct } from "@/lib/shop-types";
 
 const include = {
   category: true,
@@ -29,7 +29,7 @@ const hrefOf = (row: { id: string; category: { slug: string } }) => `/${row.cate
 export interface ProductQuery {
   ids?: string[];
   categorySlug?: string;
-  /** Tên giới tính trong database: "Nam" | "Nữ" | "Trẻ em" */
+  /** Tên nhóm hàng trong database: "Nam" | "Nữ" | "Trẻ em" | "Phụ kiện" */
   gender?: string;
   featured?: boolean;
   onSale?: boolean;
@@ -77,7 +77,7 @@ export async function getShopProducts(query: ProductQuery = {}): Promise<ShopPro
     const discount = activeDiscount(row.Promotion);
     const sizes = row.productItem
       .map((i) => ({ size: i.sizeValue, stock: Number(i.qty_in_stoke) }))
-      .sort((a, b) => Number(a.size) - Number(b.size));
+      .sort((a, b) => bySize(a.size, b.size));
     const group = row.modelCode ? siblings.filter((s) => s.modelCode === row.modelCode) : [{ ...row, isArchived: false }];
     const ids = group.map((g) => g.id);
     const ratings = ratingRows.filter((r) => ids.includes(r.productId));

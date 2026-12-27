@@ -4,6 +4,7 @@ import prismadb from "@/lib/prismadb";
 import { Page, PageHeader, panel } from "@/admin/components/crud/page";
 import { ReviewActions } from "@/admin/components/reviews/review-actions";
 import { formatDateTime } from "@/admin/lib/format";
+import { variantLabel } from "@/lib/shop-types";
 
 const LABEL: Record<ReviewStatus, string> = { PENDING: "Chờ duyệt", APPROVED: "Đang hiện", HIDDEN: "Đã ẩn" };
 const STATUSES = Object.keys(LABEL) as ReviewStatus[];
@@ -42,7 +43,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: { st
               <div className="min-w-0 flex-1 basis-80">
                 <p className="font-semibold">
                   <span className="text-amber-700" aria-label={`${review.rating} trên 5 sao`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span>{" "}
-                  {review.OrderItem.name}, màu {review.OrderItem.colorName}, size {review.OrderItem.sizeValue}
+                  {review.OrderItem.name}, màu {variantLabel(review.OrderItem.colorName, review.OrderItem.sizeValue)}
                 </p>
                 <p className="mt-2 break-words">{review.comment}</p>
                 <p className="mt-2 text-sm text-[#68708d]">

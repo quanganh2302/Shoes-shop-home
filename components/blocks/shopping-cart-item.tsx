@@ -3,6 +3,7 @@ import Link from "next/link";
 import QtyChange from "@/components/blocks/qty-change";
 import { assetUrl, formatVnd } from "@/lib/format";
 import { CartLine, MAX_PER_LINE, useCart } from "@/store/cart";
+import { variantLabel } from "@/lib/shop-types";
 
 interface Props {
   line: CartLine;
@@ -14,7 +15,7 @@ const ShoppingCartItem: React.FC<Props> = ({ line, onNavigate }) => {
   const setQuantity = useCart((s) => s.setQuantity);
   const remove = useCart((s) => s.remove);
   const max = Math.min(line.stock, MAX_PER_LINE);
-  const label = `${line.name} size ${line.size}`;
+  const label = `${line.name} ${variantLabel(line.colorName, line.size)}`;
 
   return (
     <li className="flex w-full gap-4 border-b border-borderLine py-4">
@@ -27,7 +28,7 @@ const ShoppingCartItem: React.FC<Props> = ({ line, onNavigate }) => {
             {line.name}
           </Link>
           <p className="text-sm text-gray">
-            {line.colorName} · Size {line.size}
+            {variantLabel(line.colorName, line.size)}
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm">
             <span className="font-semibold">{formatVnd(line.finalPrice)}</span>
@@ -39,7 +40,7 @@ const ShoppingCartItem: React.FC<Props> = ({ line, onNavigate }) => {
             )}
           </p>
           {line.quantity >= max && (
-            <p className="text-xs text-gray">{line.stock <= MAX_PER_LINE ? `Chỉ còn ${line.stock} đôi` : `Tối đa ${MAX_PER_LINE} đôi mỗi loại`}</p>
+            <p className="text-xs text-gray">{line.stock <= MAX_PER_LINE ? `Chỉ còn ${line.stock} sản phẩm` : `Tối đa ${MAX_PER_LINE} sản phẩm mỗi loại`}</p>
           )}
         </div>
         <div className="flex items-center justify-between gap-2">

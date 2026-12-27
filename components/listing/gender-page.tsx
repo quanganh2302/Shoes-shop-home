@@ -21,6 +21,12 @@ const GENDERS = {
     text: "Đế mềm, dễ xỏ, bền bỉ cho những ngày đến trường.",
     image: "/images/site/gender-tre-em.webp",
   },
+  "Phụ kiện": {
+    title: "Phụ kiện",
+    slogan: "Trọn bộ cho đôi giày",
+    text: "Tất, túi, bình nước và đồ chăm sóc giày.",
+    image: "/images/site/gender-phu-kien.webp",
+  },
 } as const;
 
 const GenderPage = async ({ gender }: { gender: keyof typeof GENDERS }) => {

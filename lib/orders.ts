@@ -5,7 +5,7 @@ import { z } from "zod";
 import prismadb from "@/lib/prismadb";
 import { couponDiscount, couponProblem, normalizeCode } from "@/lib/coupon";
 import { activeDiscount, discounted } from "@/lib/shop";
-import { OrderStatusKey, ShopOrder, shippingFor } from "@/lib/shop-types";
+import { OrderStatusKey, ShopOrder, shippingFor, variantLabel } from "@/lib/shop-types";
 
 export class OrderError extends Error {}
 
@@ -52,7 +52,7 @@ export async function createOrder(input: z.infer<typeof orderInput>, userId?: st
           data: { qty_in_stoke: { decrement: line.quantity } },
         });
         if (count !== 1) {
-          throw new OrderError(`${product.name} (${product.Color.name}, size ${line.size}) không đủ hàng`);
+          throw new OrderError(`${product.name} (${variantLabel(product.Color.name, line.size)}) không đủ hàng`);
         }
         const price = Number(product.price);
         const discount = activeDiscount(product.Promotion);

@@ -23,6 +23,7 @@ const NAV: { label: string; href: string; gender?: string }[] = [
   { label: "Nam", href: "/nam", gender: "Nam" },
   { label: "Nữ", href: "/nu", gender: "Nữ" },
   { label: "Trẻ em", href: "/tre-em", gender: "Trẻ em" },
+  { label: "Phụ kiện", href: "/phu-kien", gender: "Phụ kiện" },
   { label: "Khuyến mãi", href: "/khuyen-mai" },
 ];
 
@@ -74,7 +75,7 @@ const HeaderClient = ({ categories, topDiscount }: Props) => {
         <div className="bg-background border-b border-borderLine">
           <div className="container h-[72px] flex items-center justify-center xl:justify-between gap-6">
             <Link href="/" className="font-logo text-4xl font-bold tracking-widest">Wonders</Link>
-            <nav aria-label="Menu chính" className="hidden xl:flex items-center gap-8 h-full">
+            <nav aria-label="Menu chính" className="hidden xl:flex items-center gap-5 2xl:gap-8 h-full">
               {NAV.map((item) => (
                 <div key={item.href} className="group relative h-full flex items-center">
                   <Link
@@ -105,8 +106,8 @@ const HeaderClient = ({ categories, topDiscount }: Props) => {
                 </div>
               ))}
             </nav>
-            <div className="hidden xl:flex items-center gap-6">
-              <SearchBox className="w-[240px]" />
+            <div className="hidden xl:flex items-center gap-5 2xl:gap-6">
+              <SearchBox className="w-[180px] 2xl:w-[240px]" />
               <Link href="/wishlist" aria-label="Sản phẩm yêu thích" className="relative">
                 <Heart className="w-6 h-6" />
                 <Badge count={wishes} />

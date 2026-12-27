@@ -4,7 +4,7 @@ import ReviewForm from "@/components/checkout/review-form";
 import { formatDate } from "@/components/checkout/order-status";
 import { Totals } from "@/components/checkout/totals";
 import { assetUrl, formatVnd } from "@/lib/format";
-import { ORDER_STATUS_LABEL, OrderStatusKey, PAYMENT_LABEL, ShopOrder } from "@/lib/shop-types";
+import { ORDER_STATUS_LABEL, OrderStatusKey, PAYMENT_LABEL, ShopOrder, variantLabel } from "@/lib/shop-types";
 
 const steps: OrderStatusKey[] = ["PENDING", "CONFIRMED", "SHIPPING", "COMPLETED"];
 
@@ -78,7 +78,7 @@ const OrderView = ({ order }: { order: ShopOrder }) => {
                 <div className="min-w-0 grow">
                   <p className="font-semibold">{item.name}</p>
                   <p className="text-gray">
-                    {item.colorName} · Size {item.sizeValue}
+                    {variantLabel(item.colorName, item.sizeValue)}
                   </p>
                   <p className="text-gray">
                     {formatVnd(item.unitPrice)} × {item.quantity}

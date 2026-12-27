@@ -5,7 +5,7 @@ import { getShopProducts } from "@/lib/shop";
 
 export const dynamic = "force-dynamic";
 
-const PAGES = ["/", "/nam", "/nu", "/tre-em", "/tat-ca", "/hang-moi", "/khuyen-mai", "/blogs", "/about-us"];
+const PAGES = ["/", "/nam", "/nu", "/tre-em", "/phu-kien", "/tat-ca", "/hang-moi", "/khuyen-mai", "/blogs", "/about-us"];
 
 // getShopProducts đã bỏ sản phẩm bị ẩn; danh mục chưa có sản phẩm cũng không đưa vào.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

@@ -7,7 +7,7 @@ import { FreeShipProgress, Totals } from "@/components/checkout/totals";
 import { useRefreshCart } from "@/components/checkout/use-refresh-cart";
 import { Button } from "@/components/ui/button";
 import { assetUrl, formatVnd } from "@/lib/format";
-import { shippingFor } from "@/lib/shop-types";
+import { shippingFor, variantLabel } from "@/lib/shop-types";
 import { MAX_PER_LINE, cartSubtotal, useCart, useHydrated } from "@/store/cart";
 
 const columns = "sm:grid-cols-[minmax(0,1fr)_7rem_7rem_8rem]";
@@ -50,7 +50,7 @@ const CartView = () => {
         </div>
         <ul>
           {lines.map((line) => {
-            const label = `${line.name} size ${line.size}`;
+            const label = `${line.name} ${variantLabel(line.colorName, line.size)}`;
             return (
               <li key={`${line.productId}-${line.size}`} className={`grid gap-3 border-b border-borderLine py-4 sm:items-center sm:gap-4 ${columns}`}>
                 <div className="flex min-w-0 gap-4">
@@ -62,7 +62,7 @@ const CartView = () => {
                       {line.name}
                     </Link>
                     <p className="text-sm text-gray">
-                      {line.colorName} · Size {line.size}
+                      {variantLabel(line.colorName, line.size)}
                     </p>
                     <button type="button" className="mt-2 text-sm underline underline-offset-4 hover:text-destructive" onClick={() => remove(line.productId, line.size)} aria-label={`Xoá ${label} khỏi giỏ`}>
                       Xoá

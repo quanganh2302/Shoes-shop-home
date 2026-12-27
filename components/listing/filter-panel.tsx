@@ -47,7 +47,7 @@ const FilterPanel = ({ facets, filter, onChange }: Props) => {
 
   return (
     <Accordion type="multiple" defaultValue={["types", "sizes", "colors", "price"]} className="w-full">
-      <Section value="types" title="Loại giày">{checkList("types", facets.types)}</Section>
+      <Section value="types" title="Loại sản phẩm">{checkList("types", facets.types)}</Section>
       <Section value="brands" title="Thương hiệu">{checkList("brands", facets.brands)}</Section>
       <Section value="colors" title="Màu sắc">
         <div className="flex flex-wrap gap-3 p-1">
@@ -73,27 +73,29 @@ const FilterPanel = ({ facets, filter, onChange }: Props) => {
           })}
         </div>
       </Section>
-      <Section value="sizes" title="Size">
-        <div className="flex flex-wrap gap-2 p-1">
-          {facets.sizes.map((size) => {
-            const selected = filter.sizes.includes(size);
-            return (
-              <button
-                key={size}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => toggle("sizes", size)}
-                className={cn(
-                  "w-14 h-9 rounded-md border border-primary-primary200 font-futura text-base hover:border-primary",
-                  selected && "bg-primary text-primary-foreground"
-                )}
-              >
-                {size}
-              </button>
-            );
-          })}
-        </div>
-      </Section>
+      {facets.sizes.length > 0 && (
+        <Section value="sizes" title="Size">
+          <div className="flex flex-wrap gap-2 p-1">
+            {facets.sizes.map((size) => {
+              const selected = filter.sizes.includes(size);
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => toggle("sizes", size)}
+                  className={cn(
+                    "min-w-14 px-2 h-9 rounded-md border border-primary-primary200 font-futura text-base hover:border-primary",
+                    selected && "bg-primary text-primary-foreground"
+                  )}
+                >
+                  {size}
+                </button>
+              );
+            })}
+          </div>
+        </Section>
+      )}
       {facets.collections.length > 0 && (
         <Section value="collections" title="Bộ sưu tập">{checkList("collections", facets.collections)}</Section>
       )}

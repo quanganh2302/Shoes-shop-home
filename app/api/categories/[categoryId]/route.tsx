@@ -13,7 +13,7 @@ export const PATCH = async (req: Request, { params }: Context) => {
     const name = text(body.name);
     const genderName = text(body.genderName);
     if (!name) return fail("Vui lòng nhập tên danh mục");
-    if (!genderName) return fail("Vui lòng chọn giới tính");
+    if (!genderName) return fail("Vui lòng chọn nhóm hàng");
     return NextResponse.json(
       await prismadb.category.update({ where: { id: params.categoryId }, data: { name, genderName, slug: slugify(name) } })
     );

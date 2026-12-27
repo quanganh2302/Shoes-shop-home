@@ -11,7 +11,7 @@ export const POST = async (req: Request) => {
     const name = text(body.name);
     const genderName = text(body.genderName);
     if (!name) return fail("Vui lòng nhập tên danh mục");
-    if (!genderName) return fail("Vui lòng chọn giới tính");
+    if (!genderName) return fail("Vui lòng chọn nhóm hàng");
     return NextResponse.json(await prismadb.category.create({ data: { name, genderName, slug: slugify(name) } }));
   } catch (error) {
     return apiError("[CATEGORY_POST]", error, { unique: "Tên danh mục đã tồn tại" });

@@ -7,10 +7,10 @@ export const dynamic = "force-dynamic";
 export const POST = async (req: Request) => {
   try {
     const name = text((await req.json()).name);
-    if (!name) return fail("Vui lòng nhập tên giới tính");
+    if (!name) return fail("Vui lòng nhập tên nhóm hàng");
     return NextResponse.json(await prismadb.gender.create({ data: { name } }));
   } catch (error) {
-    return apiError("[gender POST]", error, { unique: "Tên giới tính đã tồn tại" });
+    return apiError("[gender POST]", error, { unique: "Tên nhóm hàng đã tồn tại" });
   }
 };
 

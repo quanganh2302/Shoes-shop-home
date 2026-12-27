@@ -7,11 +7,11 @@ export default async function CategoriesPage() {
   return (
     <EntityList
       title="Danh mục"
-      description="Quản lý danh mục sản phẩm theo giới tính"
+      description="Quản lý danh mục sản phẩm theo nhóm hàng"
       newHref="/dashboard/categories/new"
       columns={[
         { key: "name", label: "Tên danh mục" },
-        { key: "genderName", label: "Giới tính" },
+        { key: "genderName", label: "Nhóm hàng" },
         { key: "slug", label: "Đường dẫn" },
         { key: "createdAt", label: "Ngày tạo" },
       ]}

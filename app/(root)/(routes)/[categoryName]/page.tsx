@@ -4,10 +4,9 @@ import { notFound } from "next/navigation";
 import ProductListing from "@/components/listing/product-listing";
 import { pageMetadata } from "@/lib/seo";
 import { getShopCategories, getShopProducts } from "@/lib/shop";
+import { ACCESSORIES, GROUP_HREF } from "@/lib/shop-types";
 
 export const dynamic = "force-dynamic";
-
-const GENDER_HREF: Record<string, string> = { Nam: "/nam", "Nữ": "/nu", "Trẻ em": "/tre-em" };
 
 interface Props {
   params: { categoryName: string };
@@ -20,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!category) return { title: "Không tìm thấy danh mục | Wonders Shop" };
   return pageMetadata({
     title: `${category.name} | Wonders Shop`,
-    description: `${category.name} tại Wonders, lọc theo size, màu và khoảng giá.`,
+    description: `${category.name} tại Wonders, lọc theo ${category.genderName === ACCESSORIES ? "" : "size, "}màu và khoảng giá.`,
     path: `/${category.slug}`,
   });
 }
@@ -37,7 +36,7 @@ const CategoryPage = async ({ params }: Props) => {
       products={await getShopProducts({ categorySlug: category.slug })}
       categories={categories.filter((c) => c.genderName === category.genderName && c.id !== category.id)}
       breadcrumb={[
-        { label: category.genderName, href: GENDER_HREF[category.genderName] ?? "/tat-ca" },
+        { label: category.genderName, href: GROUP_HREF[category.genderName] ?? "/tat-ca" },
         { label: category.name },
       ]}
     />

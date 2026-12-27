@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import ProductCard from "@/components/blocks/product-card/product-card";
 import SectionHeading from "@/components/blocks/section-heading";
-import { ShopProduct } from "@/lib/shop-types";
+import { ACCESSORIES, ShopProduct } from "@/lib/shop-types";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -12,9 +12,10 @@ const TABS = [
   { label: "Nam", href: "/nam" },
   { label: "Nữ", href: "/nu" },
   { label: "Trẻ em", href: "/tre-em" },
+  { label: "Phụ kiện", href: "/phu-kien" },
 ];
 
-/** Lưới hàng mới, lọc theo Nam / Nữ / Trẻ em ngay tại chỗ. `products` đã xếp mới nhất trước. */
+/** Lưới hàng mới, lọc theo nhóm hàng ngay tại chỗ. `products` đã xếp mới nhất trước. */
 const ProductTabs = ({ products }: { products: ShopProduct[] }) => {
   const [tab, setTab] = useState(TABS[0]);
   const shown = products.filter((p) => tab === TABS[0] || p.gender === tab.label).slice(0, 8);
@@ -50,7 +51,7 @@ const ProductTabs = ({ products }: { products: ShopProduct[] }) => {
           href={tab.href}
           className="inline-flex h-11 items-center rounded-md border-2 border-primary px-8 font-futura font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
         >
-          {tab === TABS[0] ? "Xem tất cả hàng mới" : `Xem tất cả giày ${tab.label.toLowerCase()}`}
+          {tab === TABS[0] ? "Xem tất cả hàng mới" : `Xem tất cả ${tab.label === ACCESSORIES ? "" : "giày "}${tab.label.toLowerCase()}`}
         </Link>
       </div>
     </>

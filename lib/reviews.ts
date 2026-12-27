@@ -2,7 +2,7 @@
 import { z } from "zod";
 import prismadb from "@/lib/prismadb";
 import { OrderError } from "@/lib/orders";
-import { ShopProduct, ShopReview } from "@/lib/shop-types";
+import { ShopProduct, ShopReview, variantLabel } from "@/lib/shop-types";
 
 export const reviewInput = z.object({
   orderCode: z.string().trim().min(1).max(30),
@@ -46,7 +46,7 @@ export async function getReviews(product: ShopProduct) {
       author: shortName(r.OrderItem.Order.customerName),
       rating: r.rating,
       comment: r.comment,
-      bought: `Màu ${r.OrderItem.colorName}, size ${r.OrderItem.sizeValue}`,
+      bought: `Màu ${variantLabel(r.OrderItem.colorName, r.OrderItem.sizeValue)}`,
       createdAt: r.createdAt.toISOString(),
     })),
     byStar: [5, 4, 3, 2, 1].map((star) => ({ star, count: groups.find((g) => g.rating === star)?._count._all ?? 0 })),

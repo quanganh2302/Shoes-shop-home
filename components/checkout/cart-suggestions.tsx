@@ -6,7 +6,7 @@ import SectionHeading from "@/components/blocks/section-heading";
 import { api } from "@/lib/http";
 import { FREE_SHIP_FROM, ShopProduct } from "@/lib/shop-types";
 
-/** Gợi ý thêm cho giỏ. Chưa đủ miễn phí vận chuyển thì đưa đôi rẻ nhất vừa đủ lên đầu. */
+/** Gợi ý thêm cho giỏ. Chưa đủ miễn phí vận chuyển thì đưa món rẻ nhất vừa đủ lên đầu. */
 const CartSuggestions = ({ productIds, subtotal }: { productIds: string[]; subtotal: number }) => {
   const [products, setProducts] = useState<ShopProduct[]>([]);
   const key = Array.from(new Set(productIds)).sort().join(",");
@@ -28,7 +28,7 @@ const CartSuggestions = ({ productIds, subtotal }: { productIds: string[]; subto
 
   return (
     <section className="mt-12">
-      <SectionHeading title={missing > 0 ? "Thêm một đôi để được miễn phí vận chuyển" : "Có thể bạn cũng thích"} />
+      <SectionHeading title={missing > 0 ? "Thêm một món để được miễn phí vận chuyển" : "Có thể bạn cũng thích"} />
       <ProductRow products={shown} />
     </section>
   );

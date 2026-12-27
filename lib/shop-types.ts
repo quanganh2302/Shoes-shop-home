@@ -1,4 +1,17 @@
 // Kiểu dữ liệu dùng chung giữa server và giao diện bán hàng.
+/** Nhóm hàng không phải giày, nằm ngang hàng với Nam / Nữ / Trẻ em trong bảng Gender. */
+export const ACCESSORIES = "Phụ kiện";
+/** Size của hàng không chia size (túi, bình nước...) */
+export const ONE_SIZE = "Một cỡ";
+
+export const GROUP_HREF: Record<string, string> = { Nam: "/nam", "Nữ": "/nu", "Trẻ em": "/tre-em", [ACCESSORIES]: "/phu-kien" };
+
+export const isOneSize = (sizes: { size: string }[]) => sizes.length === 1 && sizes[0].size === ONE_SIZE;
+/** "Đen · Size 40", hoặc chỉ "Đen" với hàng không chia size. */
+export const variantLabel = (color: string, size: string) => (size === ONE_SIZE ? color : `${color} · Size ${size}`);
+/** Xếp "28", "35-38", "39" theo số đứng đầu. */
+export const bySize = (a: string, b: string) => (parseInt(a) || 0) - (parseInt(b) || 0);
+
 export interface ShopVariant {
   id: string;
   href: string;
@@ -31,7 +44,7 @@ export interface ShopProduct {
   collections: string[];
   sizes: { size: string; stock: number }[];
   inStock: boolean;
-  /** Số đôi đã bán của cả mẫu (mọi màu), trừ đơn huỷ */
+  /** Số lượng đã bán của cả mẫu (mọi màu), trừ đơn huỷ */
   sold: number;
   /** Đánh giá đã duyệt của cả mẫu */
   rating: { average: number; count: number };

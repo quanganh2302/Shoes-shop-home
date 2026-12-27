@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import prismadb from "@/lib/prismadb";
 import { NEXT_STATUS } from "@/lib/orders";
 import { assetUrl, formatVnd } from "@/lib/format";
-import { PAYMENT_LABEL } from "@/lib/shop-types";
+import { PAYMENT_LABEL, variantLabel } from "@/lib/shop-types";
 import { Page, PageHeader, panel } from "@/admin/components/crud/page";
 import { PaidBadge, StatusBadge } from "@/admin/components/orders/badges";
 import { OrderActions } from "@/admin/components/orders/order-actions";
@@ -48,7 +48,7 @@ export default async function OrderPage({ params }: { params: { orderId: string 
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{item.name}</p>
                   <p className="text-sm text-[#68708d]">
-                    Màu {item.colorName} · Size {item.sizeValue}
+                    Màu {variantLabel(item.colorName, item.sizeValue)}
                   </p>
                   <p className="text-sm text-[#68708d]">
                     {formatVnd(item.unitPrice)} × {item.quantity}

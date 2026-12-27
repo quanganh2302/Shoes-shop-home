@@ -14,7 +14,7 @@ interface Props {
   item: { id: string; name: string; reviewed: boolean };
 }
 
-/** Viết đánh giá cho một đôi trong đơn đã hoàn thành. */
+/** Viết đánh giá cho một sản phẩm trong đơn đã hoàn thành. */
 const ReviewForm = ({ orderCode, item }: Props) => {
   const [open, setOpen] = useState(false);
   const [rating, setRating] = useState(0);
@@ -22,7 +22,7 @@ const ReviewForm = ({ orderCode, item }: Props) => {
   const [state, setState] = useState<"idle" | "sending" | "done">(item.reviewed ? "done" : "idle");
   const [error, setError] = useState("");
 
-  if (state === "done") return <p className="mt-2 text-sm text-primary" role="status">{item.reviewed ? "Bạn đã đánh giá đôi này" : "Cảm ơn bạn. Đánh giá sẽ hiện sau khi cửa hàng duyệt."}</p>;
+  if (state === "done") return <p className="mt-2 text-sm text-primary" role="status">{item.reviewed ? "Bạn đã đánh giá sản phẩm này" : "Cảm ơn bạn. Đánh giá sẽ hiện sau khi cửa hàng duyệt."}</p>;
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} aria-label={`Viết đánh giá ${item.name}`} className="mt-2 text-sm font-semibold text-primary underline underline-offset-4">

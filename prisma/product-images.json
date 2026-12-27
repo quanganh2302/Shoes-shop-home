@@ -384,5 +384,108 @@
         "/images/products/little-oak-do-2.webp"
       ]
     }
+  ],
+  "rib-socks": [
+    {
+      "color": "be",
+      "images": [
+        "/images/products/rib-socks-be-1.webp",
+        "/images/products/rib-socks-be-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-duong",
+      "images": [
+        "/images/products/rib-socks-xanh-duong-1.webp",
+        "/images/products/rib-socks-xanh-duong-2.webp"
+      ]
+    },
+    {
+      "color": "tim",
+      "images": [
+        "/images/products/rib-socks-tim-1.webp",
+        "/images/products/rib-socks-tim-2.webp"
+      ]
+    }
+  ],
+  "daily-tote": [
+    {
+      "color": "be",
+      "images": [
+        "/images/products/daily-tote-be-1.webp",
+        "/images/products/daily-tote-be-2.webp"
+      ]
+    },
+    {
+      "color": "den",
+      "images": [
+        "/images/products/daily-tote-den-1.webp",
+        "/images/products/daily-tote-den-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-la",
+      "images": [
+        "/images/products/daily-tote-xanh-la-1.webp",
+        "/images/products/daily-tote-xanh-la-2.webp"
+      ]
+    }
+  ],
+  "city-messenger": [
+    {
+      "color": "cam",
+      "images": [
+        "/images/products/city-messenger-cam-1.webp",
+        "/images/products/city-messenger-cam-2.webp"
+      ]
+    },
+    {
+      "color": "nau",
+      "images": [
+        "/images/products/city-messenger-nau-1.webp",
+        "/images/products/city-messenger-nau-2.webp"
+      ]
+    }
+  ],
+  "trail-pack": [
+    {
+      "color": "nau",
+      "images": [
+        "/images/products/trail-pack-nau-1.webp",
+        "/images/products/trail-pack-nau-2.webp"
+      ]
+    }
+  ],
+  "steel-bottle": [
+    {
+      "color": "den",
+      "images": [
+        "/images/products/steel-bottle-den-1.webp",
+        "/images/products/steel-bottle-den-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-duong",
+      "images": [
+        "/images/products/steel-bottle-xanh-duong-1.webp",
+        "/images/products/steel-bottle-xanh-duong-2.webp"
+      ]
+    },
+    {
+      "color": "do",
+      "images": [
+        "/images/products/steel-bottle-do-1.webp",
+        "/images/products/steel-bottle-do-2.webp"
+      ]
+    }
+  ],
+  "care-brush": [
+    {
+      "color": "nau",
+      "images": [
+        "/images/products/care-brush-nau-1.webp",
+        "/images/products/care-brush-nau-2.webp"
+      ]
+    }
   ]
 }

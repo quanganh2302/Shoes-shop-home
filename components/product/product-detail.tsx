@@ -8,7 +8,7 @@ import { Heart, Minus, Plus, RotateCcw, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import textStyle from "@/lib/styles";
 import { formatVnd } from "@/lib/format";
-import { FREE_SHIP_FROM, SHIPPING_FEE, ShopProduct } from "@/lib/shop-types";
+import { ACCESSORIES, FREE_SHIP_FROM, isOneSize, SHIPPING_FEE, ShopProduct, variantLabel } from "@/lib/shop-types";
 import { MAX_PER_LINE, useCart, useHydrated, useRecentlyViewed, useWishlist } from "@/store/cart";
 import ButtonSelectSize from "@/components/ui/button-change-size";
 import ButtonPickedColor from "@/components/ui/button-picked-color";
@@ -39,7 +39,9 @@ const ProductDetail: React.FC<Props> = ({ product, children }) => {
 
   const model = product.modelCode ?? product.id;
   const choice = useSizeChoice();
-  const chosen = product.sizes.find((s) => choice.model === model && s.size === choice.size && s.stock > 0);
+  const oneSize = isOneSize(product.sizes);
+  const accessory = product.gender === ACCESSORIES;
+  const chosen = product.sizes.find((s) => (oneSize || (choice.model === model && s.size === choice.size)) && s.stock > 0);
   const size = chosen?.size ?? null;
   const maxQuantity = Math.max(1, Math.min(chosen?.stock ?? MAX_PER_LINE, MAX_PER_LINE));
 
@@ -76,7 +78,7 @@ const ProductDetail: React.FC<Props> = ({ product, children }) => {
   const onAdd = () => {
     if (!size) return void addToCart();
     const inCart = useCart.getState().lines.find((l) => l.productId === product.id && l.size === size)?.quantity ?? 0;
-    if (inCart >= maxQuantity) toast.error(`Giỏ hàng đã có tối đa ${maxQuantity} đôi size ${size}`);
+    if (inCart >= maxQuantity) toast.error(`Giỏ hàng đã có tối đa ${maxQuantity} sản phẩm ${variantLabel(product.color.name, size)}`);
     else addToCart();
     setOpen(true);
   };
@@ -124,7 +126,7 @@ const ProductDetail: React.FC<Props> = ({ product, children }) => {
                   </a>
                 )}
                 {product.rating.count > 0 && product.sold > 0 && <span aria-hidden className="text-muted-foreground">·</span>}
-                {product.sold > 0 && <span>Đã bán {product.sold} đôi</span>}
+                {product.sold > 0 && <span>Đã bán {product.sold}</span>}
               </p>
             )}
             {price}
@@ -153,15 +155,19 @@ const ProductDetail: React.FC<Props> = ({ product, children }) => {
           </div>
 
           <div ref={sizeRef}>
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm">
-                Size (EU){size && <>: <span className="font-semibold">{size}</span></>}
-              </p>
-              <SizeGuide kids={product.gender === "Trẻ em"} />
-            </div>
-            <ButtonSelectSize sizes={product.sizes} value={size} onSelect={pickSize} className="grid-cols-5 sm:grid-cols-6 lg:grid-cols-5" />
+            {!oneSize && (
+              <>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm">
+                    Size (EU){size && <>: <span className="font-semibold">{size}</span></>}
+                  </p>
+                  {!accessory && <SizeGuide kids={product.gender === "Trẻ em"} />}
+                </div>
+                <ButtonSelectSize sizes={product.sizes} value={size} onSelect={pickSize} className="grid-cols-5 sm:grid-cols-6 lg:grid-cols-5" />
+              </>
+            )}
             <p aria-live="polite" className="mt-2 min-h-5 text-sm font-semibold text-destructive">
-              {error && !size ? "Vui lòng chọn size" : chosen && chosen.stock <= 3 ? `Chỉ còn ${chosen.stock} đôi` : ""}
+              {error && !size ? "Vui lòng chọn size" : chosen && chosen.stock <= 3 ? `Chỉ còn ${chosen.stock} sản phẩm` : ""}
             </p>
           </div>
 
@@ -205,7 +211,7 @@ const ProductDetail: React.FC<Props> = ({ product, children }) => {
             </li>
             <li className="flex gap-2">
               <RotateCcw className="h-5 w-5 shrink-0 text-primary" />
-              <span>Hỗ trợ đổi size trong 7 ngày với sản phẩm chưa qua sử dụng, còn nguyên hộp.</span>
+              <span>{accessory ? "Hỗ trợ đổi hàng" : "Hỗ trợ đổi size"} trong 7 ngày với sản phẩm chưa qua sử dụng, còn nguyên {accessory ? "tem" : "hộp"}.</span>
             </li>
           </ul>
 
@@ -242,7 +248,7 @@ const ProductDetail: React.FC<Props> = ({ product, children }) => {
       {/* sticky (không fixed) để không che chân trang; cao < 80px nên nằm dưới nút menu di động */}
       <div className="sticky bottom-0 z-40 flex items-center justify-between gap-3 border-t bg-background px-3 py-2 lg:hidden">
         <div className="min-w-0">
-          <p className="truncate text-xs text-muted-foreground">{size ? `Size ${size} · ${product.color.name}` : product.color.name}</p>
+          <p className="truncate text-xs text-muted-foreground">{size ? variantLabel(product.color.name, size) : product.color.name}</p>
           <p className="font-bold">{formatVnd(product.finalPrice)}</p>
         </div>
         <button type="button" onClick={onAdd} disabled={!product.inStock} className={cn(primaryButton, "shrink-0 bg-primary text-sm text-primary-foreground")}>

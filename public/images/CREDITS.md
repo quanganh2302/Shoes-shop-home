@@ -22,6 +22,12 @@ All source photos come from Pexels under the Pexels License (https://www.pexels.
 | products/shiny-mary-* | https://www.pexels.com/photo/41085182/ | Daniel Maurício Bertoli | Pexels License | recoloured, cropped, lettering and price tag removed |
 | products/bow-ballet-* | https://www.pexels.com/photo/20715901/ | Karina Benfica | Pexels License | cropped |
 | products/little-oak-* | https://www.pexels.com/photo/13822967/ | Arturo A | Pexels License | recoloured, cropped |
+| products/rib-socks-*, site/gender-phu-kien.webp | https://www.pexels.com/photo/9594142/ | Ron Lach | Pexels License | cropped, background retouched |
+| products/daily-tote-* | https://www.pexels.com/photo/9869067/ | Brando.ltd | Pexels License | recoloured, cropped, small mark removed |
+| products/city-messenger-* | https://www.pexels.com/photo/1152077/ | ge yonk | Pexels License | recoloured, cropped, background extended |
+| products/trail-pack-* | https://www.pexels.com/photo/17426948/ | ebuyıldız | Pexels License | cropped, stamped lettering removed |
+| products/steel-bottle-* | https://www.pexels.com/photo/41592202/ | Lee Hanson | Pexels License | recoloured, cropped |
+| products/care-brush-* | https://www.pexels.com/photo/27243722/ | GoGoNano Official | Pexels License | cropped, lettering removed |
 | site/hero.webp | https://www.pexels.com/photo/3601094/ | Daniel Reche | Pexels License | cropped, resized |
 | site/gender-nam.webp | https://www.pexels.com/photo/9654859/ | Rubenstein Rebello | Pexels License | cropped, resized |
 | site/gender-nu.webp | https://www.pexels.com/photo/1556710/ | Daniel Reche | Pexels License | cropped, resized |

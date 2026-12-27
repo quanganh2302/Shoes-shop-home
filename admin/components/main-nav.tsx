@@ -11,7 +11,7 @@ const groups: { title?: string; items: Item[] }[] = [
     { label: "Danh mục", path: "categories", icon: ListTree }, { label: "Bộ sưu tập", path: "collections", icon: Layers },
     { label: "Sản phẩm trong bộ sưu tập", path: "products-collections", icon: Tags }, { label: "Thương hiệu", path: "brands", icon: Award },
     { label: "Kiểu dáng", path: "styles", icon: Footprints }, { label: "Màu sắc", path: "colors", icon: Palette },
-    { label: "Size", path: "sizes", icon: Ruler }, { label: "Giới tính", path: "genders", icon: Users },
+    { label: "Size", path: "sizes", icon: Ruler }, { label: "Nhóm hàng", path: "genders", icon: Users },
   ] },
   { title: "Bán hàng", items: [
     { label: "Khuyến mãi", path: "promotions", icon: TicketPercent }, { label: "Mã giảm giá", path: "coupons", icon: BadgePercent },

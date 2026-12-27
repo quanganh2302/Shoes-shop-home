@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { formatVnd } from "@/lib/format";
-import { ShopProduct } from "@/lib/shop-types";
+import { ACCESSORIES, ShopProduct } from "@/lib/shop-types";
 import { cn } from "@/lib/utils";
 import FilterPanel from "./filter-panel";
 import { EMPTY_FILTER, facetsOf, FilterState, filterProducts, groupColors, ListKey, SortKey, SORTS, toggleValue } from "./filter";
@@ -73,7 +73,7 @@ const ProductListing = ({ title, products, categories, breadcrumb }: Props) => {
       : []),
   ];
 
-  const unit = grouped ? "mẫu giày" : "sản phẩm";
+  const unit = grouped ? (products.some((p) => p.gender === ACCESSORIES) ? "mẫu" : "mẫu giày") : "sản phẩm";
 
   return (
     <ProductColorsProvider products={products}>

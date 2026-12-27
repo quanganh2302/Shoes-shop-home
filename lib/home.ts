@@ -1,10 +1,12 @@
 // Dữ liệu trang chủ: mọi con số (đã bán, hạn khuyến mãi) đều lấy từ database. Chỉ dùng ở server.
 import prismadb from "@/lib/prismadb";
 import { getShopProducts, oneColorEach } from "@/lib/shop";
+import { ACCESSORIES } from "@/lib/shop-types";
 
 export async function getHomeData() {
   const products = await getShopProducts();
-  const bestSellers = oneColorEach(products.filter((p) => p.inStock && p.sold > 0)).sort((a, b) => b.sold - a.sold).slice(0, 5);
+  // Shop giày nên khối Bán chạy chỉ xếp hạng giày; phụ kiện có trang riêng.
+  const bestSellers = oneColorEach(products.filter((p) => p.gender !== ACCESSORIES && p.inStock && p.sold > 0)).sort((a, b) => b.sold - a.sold).slice(0, 5);
 
   // Đang giảm giá: chỉ lấy (các) chương trình hết hạn sớm nhất để đồng hồ đúng với mọi đôi trong khối.
   const onSale = products.filter((p) => p.promotion && p.inStock);
@@ -16,8 +18,8 @@ export async function getHomeData() {
   const categories = new Map<string, { name: string; slug: string; image: string }>();
   for (const { category, gender, avatarURL } of products) {
     if (!categories.has(category.slug)) {
-      // Một số danh mục đã có sẵn giới tính trong tên
-      const name = category.name.includes(gender) ? category.name : `${category.name} ${gender}`;
+      // Phụ kiện không ghép tên nhóm; một số danh mục đã có sẵn giới tính trong tên
+      const name = gender === ACCESSORIES || category.name.includes(gender) ? category.name : `${category.name} ${gender}`;
       categories.set(category.slug, { name, slug: category.slug, image: avatarURL });
     }
   }

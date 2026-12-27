@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, Ban, CalendarDays, CircleDollarSign, Footprints, Receipt, ShoppingBag, UsersRound, Wallet } from "lucide-react";
 import { assetUrl, formatVnd } from "@/lib/format";
-import { PAYMENT_LABEL } from "@/lib/shop-types";
+import { PAYMENT_LABEL, variantLabel } from "@/lib/shop-types";
 import { cn } from "@/lib/utils";
 import { panel } from "@/admin/components/crud/page";
 import { ResetDemoButton } from "@/admin/components/dashboard/reset-demo-button";
@@ -41,7 +41,17 @@ const Panel = ({ title, note, action, className, children }: { title: string; no
 
 const Empty = ({ children }: { children: string }) => <p className={cn("py-8 text-center text-sm", muted)}>{children}</p>;
 
-const Breakdown = ({ rows, unit }: { rows: Slice[]; unit: string }) => {
+const TOP_ROWS = 6;
+/** `rows` xếp giảm dần; phần sau hạng 6 gộp thành một dòng để khung không quá dài. */
+const Breakdown = ({ rows: all, unit }: { rows: Slice[]; unit: string }) => {
+  const rest = all.length > TOP_ROWS + 1 ? all.slice(TOP_ROWS) : [];
+  const rows = rest.length
+    ? [...all.slice(0, TOP_ROWS), {
+        label: `${rest.length} mục khác`,
+        amount: rest.reduce((sum, row) => sum + row.amount, 0),
+        count: rest.reduce((sum, row) => sum + row.count, 0),
+      }]
+    : all;
   const total = rows.reduce((sum, row) => sum + row.amount, 0);
   const max = Math.max(1, ...rows.map((row) => row.amount));
   if (!total) return <Empty>Chưa có doanh thu trong kỳ này</Empty>;
@@ -149,10 +159,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
         <Panel title="Doanh thu theo danh mục" note="Tiền hàng, chưa gồm phí vận chuyển">
-          <Breakdown rows={data.categories} unit="đôi" />
+          <Breakdown rows={data.categories} unit="sản phẩm" />
         </Panel>
         <Panel title="Doanh thu theo thương hiệu" note="Tiền hàng, chưa gồm phí vận chuyển">
-          <Breakdown rows={data.brands} unit="đôi" />
+          <Breakdown rows={data.brands} unit="sản phẩm" />
         </Panel>
         <Panel title="Sản phẩm bán chạy" note={`Theo số lượng bán trong ${range.label} qua`} className="lg:col-span-2 xl:col-span-1">
           <div className="mt-3 divide-y divide-[#eef0f5]">
@@ -161,7 +171,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
                 <img src={assetUrl(item.image)} alt="" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{item.name} · {item.colorName}</p>
-                  <p className={cn("mt-0.5 text-xs", muted)}>Đã bán {item.quantity} đôi</p>
+                  <p className={cn("mt-0.5 text-xs", muted)}>Đã bán {item.quantity} sản phẩm</p>
                 </div>
                 <span className="text-sm font-semibold tabular-nums">{formatVnd(item.revenue)}</span>
               </div>
@@ -205,7 +215,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
         </Panel>
         <Panel
           title="Sắp hết hàng"
-          note={`${data.lowStockCount} size còn từ ${LOW_STOCK} đôi trở xuống`}
+          note={`${data.lowStockCount} size còn từ ${LOW_STOCK} sản phẩm trở xuống`}
           action={<AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />}
         >
           <div className="mt-3 divide-y divide-[#eef0f5]">
@@ -213,7 +223,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
               <Link key={item.id} href={`/dashboard/products/${item.Product.id}`} className="flex items-center justify-between gap-3 py-3">
                 <div>
                   <p className="text-sm font-semibold">{item.Product.name}</p>
-                  <p className={cn("mt-0.5 text-xs", muted)}>{item.Product.Color.name} / Size {item.sizeValue}</p>
+                  <p className={cn("mt-0.5 text-xs", muted)}>{variantLabel(item.Product.Color.name, item.sizeValue)}</p>
                 </div>
                 <span className="whitespace-nowrap rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">
                   {Number(item.qty_in_stoke) > 0 ? `Còn ${Number(item.qty_in_stoke)}` : "Hết hàng"}

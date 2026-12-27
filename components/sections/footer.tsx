@@ -6,7 +6,7 @@ const COLUMNS = [
   {
     title: "Mua sắm",
     links: [
-      ["Hàng mới về", "/hang-moi"], ["Giày nam", "/nam"], ["Giày nữ", "/nu"], ["Giày trẻ em", "/tre-em"],
+      ["Hàng mới về", "/hang-moi"], ["Giày nam", "/nam"], ["Giày nữ", "/nu"], ["Giày trẻ em", "/tre-em"], ["Phụ kiện", "/phu-kien"],
       ["Khuyến mãi", "/khuyen-mai"], ["Tất cả sản phẩm", "/tat-ca"],
     ],
   },
