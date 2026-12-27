@@ -182,5 +182,207 @@
         "/images/products/kiddo-flex-xanh-la-2.webp"
       ]
     }
+  ],
+  "ridge-boot": [
+    {
+      "color": "nau",
+      "images": [
+        "/images/products/ridge-boot-nau-1.webp",
+        "/images/products/ridge-boot-nau-2.webp"
+      ]
+    },
+    {
+      "color": "den",
+      "images": [
+        "/images/products/ridge-boot-den-1.webp",
+        "/images/products/ridge-boot-den-2.webp"
+      ]
+    },
+    {
+      "color": "vang",
+      "images": [
+        "/images/products/ridge-boot-vang-1.webp",
+        "/images/products/ridge-boot-vang-2.webp"
+      ]
+    }
+  ],
+  "canvas-low": [
+    {
+      "color": "den",
+      "images": [
+        "/images/products/canvas-low-den-1.webp",
+        "/images/products/canvas-low-den-2.webp"
+      ]
+    },
+    {
+      "color": "do",
+      "images": [
+        "/images/products/canvas-low-do-1.webp",
+        "/images/products/canvas-low-do-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-la",
+      "images": [
+        "/images/products/canvas-low-xanh-la-1.webp",
+        "/images/products/canvas-low-xanh-la-2.webp"
+      ]
+    }
+  ],
+  "easy-slip": [
+    {
+      "color": "be",
+      "images": [
+        "/images/products/easy-slip-be-1.webp",
+        "/images/products/easy-slip-be-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-duong",
+      "images": [
+        "/images/products/easy-slip-xanh-duong-1.webp",
+        "/images/products/easy-slip-xanh-duong-2.webp"
+      ]
+    },
+    {
+      "color": "xam",
+      "images": [
+        "/images/products/easy-slip-xam-1.webp",
+        "/images/products/easy-slip-xam-2.webp"
+      ]
+    }
+  ],
+  "cloud-step": [
+    {
+      "color": "be",
+      "images": [
+        "/images/products/cloud-step-be-1.webp",
+        "/images/products/cloud-step-be-2.webp"
+      ]
+    },
+    {
+      "color": "hong",
+      "images": [
+        "/images/products/cloud-step-hong-1.webp",
+        "/images/products/cloud-step-hong-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-duong",
+      "images": [
+        "/images/products/cloud-step-xanh-duong-1.webp",
+        "/images/products/cloud-step-xanh-duong-2.webp"
+      ]
+    }
+  ],
+  "cozy-boot": [
+    {
+      "color": "nau",
+      "images": [
+        "/images/products/cozy-boot-nau-1.webp",
+        "/images/products/cozy-boot-nau-2.webp"
+      ]
+    },
+    {
+      "color": "xam",
+      "images": [
+        "/images/products/cozy-boot-xam-1.webp",
+        "/images/products/cozy-boot-xam-2.webp"
+      ]
+    },
+    {
+      "color": "hong",
+      "images": [
+        "/images/products/cozy-boot-hong-1.webp",
+        "/images/products/cozy-boot-hong-2.webp"
+      ]
+    }
+  ],
+  "cross-slide": [
+    {
+      "color": "be",
+      "images": [
+        "/images/products/cross-slide-be-1.webp",
+        "/images/products/cross-slide-be-2.webp"
+      ]
+    },
+    {
+      "color": "den",
+      "images": [
+        "/images/products/cross-slide-den-1.webp",
+        "/images/products/cross-slide-den-2.webp"
+      ]
+    }
+  ],
+  "denim-jump": [
+    {
+      "color": "xanh-duong",
+      "images": [
+        "/images/products/denim-jump-xanh-duong-1.webp",
+        "/images/products/denim-jump-xanh-duong-2.webp"
+      ]
+    },
+    {
+      "color": "do",
+      "images": [
+        "/images/products/denim-jump-do-1.webp",
+        "/images/products/denim-jump-do-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-la",
+      "images": [
+        "/images/products/denim-jump-xanh-la-1.webp",
+        "/images/products/denim-jump-xanh-la-2.webp"
+      ]
+    }
+  ],
+  "shiny-mary": [
+    {
+      "color": "bac",
+      "images": [
+        "/images/products/shiny-mary-bac-1.webp",
+        "/images/products/shiny-mary-bac-2.webp"
+      ]
+    },
+    {
+      "color": "hong",
+      "images": [
+        "/images/products/shiny-mary-hong-1.webp",
+        "/images/products/shiny-mary-hong-2.webp"
+      ]
+    }
+  ],
+  "bow-ballet": [
+    {
+      "color": "trang",
+      "images": [
+        "/images/products/bow-ballet-trang-1.webp",
+        "/images/products/bow-ballet-trang-2.webp"
+      ]
+    }
+  ],
+  "little-oak": [
+    {
+      "color": "nau",
+      "images": [
+        "/images/products/little-oak-nau-1.webp",
+        "/images/products/little-oak-nau-2.webp"
+      ]
+    },
+    {
+      "color": "xanh-duong",
+      "images": [
+        "/images/products/little-oak-xanh-duong-1.webp",
+        "/images/products/little-oak-xanh-duong-2.webp"
+      ]
+    },
+    {
+      "color": "do",
+      "images": [
+        "/images/products/little-oak-do-1.webp",
+        "/images/products/little-oak-do-2.webp"
+      ]
+    }
   ]
 }

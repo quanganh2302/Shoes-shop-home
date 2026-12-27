@@ -12,6 +12,16 @@ All source photos come from Pexels under the Pexels License (https://www.pexels.
 | products/court-classic-* | https://www.pexels.com/photo/4296075/ | Lappen Fashion | Pexels License | recoloured, cropped |
 | products/mini-jump-* | https://www.pexels.com/photo/267278/ | Pixabay (via Pexels) | Pexels License | recoloured, cropped |
 | products/kiddo-flex-* | https://www.pexels.com/photo/7691343/ | Ram Lama | Pexels License | recoloured, cropped |
+| products/ridge-boot-* | https://www.pexels.com/photo/30156654/ | 丹 师 | Pexels License | recoloured, cropped, lettering and stitched mark removed |
+| products/canvas-low-* | https://www.pexels.com/photo/7857501/ | Kampus Production | Pexels License | recoloured, cropped |
+| products/easy-slip-* | https://www.pexels.com/photo/5768146/ | Amelie W | Pexels License | recoloured, cropped, background extended |
+| products/cloud-step-* | https://www.pexels.com/photo/28939071/ | David Hernandez | Pexels License | recoloured, cropped |
+| products/cozy-boot-* | https://www.pexels.com/photo/20350018/ | sole heaven | Pexels License | recoloured, cropped |
+| products/cross-slide-* | https://www.pexels.com/photo/31451024/ | pedro furtado | Pexels License | cropped, embossed mark removed |
+| products/denim-jump-* | https://www.pexels.com/photo/3026856/ | Adrie Molco | Pexels License | recoloured, cropped, background extended |
+| products/shiny-mary-* | https://www.pexels.com/photo/41085182/ | Daniel Maurício Bertoli | Pexels License | recoloured, cropped, lettering and price tag removed |
+| products/bow-ballet-* | https://www.pexels.com/photo/20715901/ | Karina Benfica | Pexels License | cropped |
+| products/little-oak-* | https://www.pexels.com/photo/13822967/ | Arturo A | Pexels License | recoloured, cropped |
 | site/hero.webp | https://www.pexels.com/photo/3601094/ | Daniel Reche | Pexels License | cropped, resized |
 | site/gender-nam.webp | https://www.pexels.com/photo/9654859/ | Rubenstein Rebello | Pexels License | cropped, resized |
 | site/gender-nu.webp | https://www.pexels.com/photo/1556710/ | Daniel Reche | Pexels License | cropped, resized |

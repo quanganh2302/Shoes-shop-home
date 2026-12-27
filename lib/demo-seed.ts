@@ -21,11 +21,12 @@ const COLORS: Record<string, { name: string; value: string }> = {
   tim: { name: "Tím", value: "#7e57c2" },
   cam: { name: "Cam", value: "#f57c00" },
   nau: { name: "Nâu", value: "#7b4b2a" },
+  bac: { name: "Bạc", value: "#c4c7cc" },
 };
 
 const GENDERS = ["Nam", "Nữ", "Trẻ em"];
 const BRANDS = ["Wonders", "Nordstep", "Velora"];
-const STYLES = ["Chạy bộ", "Sneaker", "Dã ngoại"];
+const STYLES = ["Chạy bộ", "Sneaker", "Dã ngoại", "Boot", "Slip-on", "Sandal", "Búp bê"];
 const COLLECTIONS = ["Hàng mới về", "Bán chạy", "Êm chân mỗi ngày"];
 const ADULT_MEN = ["39", "40", "41", "42", "43", "44"];
 const ADULT_WOMEN = ["35", "36", "37", "38", "39", "40"];
@@ -33,11 +34,21 @@ const KIDS = ["28", "29", "30", "31", "32", "33"];
 
 const MODELS = [
   { code: "aero-run", name: "Aero Run", gender: "Nam", style: "Chạy bộ", brand: "Nordstep", price: 1690000, sizes: ADULT_MEN, sale: "Ưu đãi chạy bộ", featured: true, collections: ["Hàng mới về", "Bán chạy"], description: "Giày chạy bộ nhẹ với thân lưới thoáng khí và đế đệm đàn hồi. Phù hợp chạy hằng ngày và đi bộ đường dài." },
+  { code: "cloud-step", name: "Cloud Step", gender: "Nữ", style: "Sneaker", brand: "Velora", price: 1490000, sizes: ADULT_WOMEN, sale: null, featured: true, collections: ["Hàng mới về", "Êm chân mỗi ngày"], description: "Sneaker da trơn với đế dày êm chân, dây trắng nổi trên thân giày. Dễ phối với quần tây, váy dài hay đồ thể thao." },
+  { code: "denim-jump", name: "Denim Jump", gender: "Trẻ em", style: "Sneaker", brand: "Wonders", price: 720000, sizes: KIDS, sale: null, featured: true, collections: ["Hàng mới về"], description: "Sneaker vải denim chỉ nổi cho bé, có quai dán để tự mang nhanh. Mũi giày bọc cao su, dễ lau sạch sau giờ chơi." },
   { code: "street-low", name: "Street Low", gender: "Nam", style: "Sneaker", brand: "Wonders", price: 1290000, sizes: ADULT_MEN, sale: null, featured: true, collections: ["Bán chạy"], description: "Sneaker cổ thấp dáng gọn, dễ phối với quần jean hay kaki. Lót trong êm và tháo rời được để vệ sinh." },
+  { code: "ridge-boot", name: "Ridge Boot", gender: "Nam", style: "Boot", brand: "Nordstep", price: 2390000, sizes: ADULT_MEN, sale: null, featured: true, collections: ["Hàng mới về"], description: "Boot da lộn cổ lửng, cổ giày lót êm và đế răng cưa bám chắc. Khoen kim loại giúp siết dây nhanh, hợp ngày mưa và những chuyến đi xa." },
+  { code: "shiny-mary", name: "Shiny Mary", gender: "Trẻ em", style: "Búp bê", brand: "Velora", price: 650000, sizes: KIDS, sale: null, featured: false, collections: ["Hàng mới về"], description: "Giày búp bê ánh kim cho bé gái, hai quai cài khoá giữ chân chắc. Mũi tròn rộng, hợp với váy trong những dịp đặc biệt." },
   { code: "trail-peak", name: "Trail Peak", gender: "Nam", style: "Dã ngoại", brand: "Nordstep", price: 2190000, sizes: ADULT_MEN, sale: null, featured: false, collections: ["Hàng mới về"], description: "Đế gai bám tốt trên đất và đá ướt, mũi giày gia cố chống va đập. Dành cho leo núi và những chuyến đi dài ngày." },
   { code: "luna-walk", name: "Luna Walk", gender: "Nữ", style: "Sneaker", brand: "Velora", price: 1190000, sizes: ADULT_WOMEN, sale: "Cuối mùa", featured: true, collections: ["Êm chân mỗi ngày", "Bán chạy"], description: "Kiểu dáng thanh thoát với đế cao vừa phải, đi cả ngày vẫn êm. Hợp với cả váy và quần ống rộng." },
+  { code: "canvas-low", name: "Canvas Low", gender: "Nam", style: "Sneaker", brand: "Wonders", price: 890000, sizes: ADULT_MEN, sale: "Cuối mùa", featured: false, collections: ["Bán chạy"], description: "Giày vải cổ thấp mũi cao su, chỉ may nổi tương phản. Nhẹ, thoáng và hợp với mọi kiểu quần hằng ngày." },
+  { code: "cozy-boot", name: "Cozy Boot", gender: "Nữ", style: "Boot", brand: "Velora", price: 1890000, sizes: ADULT_WOMEN, sale: null, featured: true, collections: ["Êm chân mỗi ngày"], description: "Boot cổ ngắn da lộn, lót lông mềm giữ ấm cho ngày lạnh. Không dây, xỏ chân là đi được ngay." },
   { code: "breeze-run", name: "Breeze Run", gender: "Nữ", style: "Chạy bộ", brand: "Nordstep", price: 1590000, sizes: ADULT_WOMEN, sale: "Ưu đãi chạy bộ", featured: true, collections: ["Hàng mới về"], description: "Thân giày ôm chân, đệm gót dày giúp giảm chấn khi tiếp đất. Lựa chọn tốt cho người mới bắt đầu chạy." },
   { code: "court-classic", name: "Court Classic", gender: "Nữ", style: "Sneaker", brand: "Wonders", price: 1390000, sizes: ADULT_WOMEN, sale: null, featured: false, collections: ["Êm chân mỗi ngày"], description: "Lấy cảm hứng từ giày quần vợt cổ điển, đường may gọn và đế cao su bền. Dễ lau chùi sau mỗi lần sử dụng." },
+  { code: "little-oak", name: "Little Oak", gender: "Trẻ em", style: "Boot", brand: "Nordstep", price: 850000, sizes: KIDS, sale: null, featured: false, collections: ["Êm chân mỗi ngày"], description: "Boot da cổ thấp cho bé, da mềm và dây buộc to bản dễ thắt. Đế thấp, uốn cong theo bước chân." },
+  { code: "easy-slip", name: "Easy Slip", gender: "Nam", style: "Slip-on", brand: "Wonders", price: 790000, sizes: ADULT_MEN, sale: null, featured: false, collections: ["Êm chân mỗi ngày"], description: "Giày lười vải lưới thoáng khí, không cần buộc dây. Đế cao su trắng nhẹ, tiện cho ngày hè và những chuyến đi ngắn." },
+  { code: "cross-slide", name: "Cross Slide", gender: "Nữ", style: "Sandal", brand: "Velora", price: 690000, sizes: ADULT_WOMEN, sale: "Cuối mùa", featured: false, collections: ["Hàng mới về"], description: "Sandal quai lưới đan chéo, viền da mảnh và mũi vuông. Đế bằng dễ đi, hợp với váy và quần ống rộng mùa hè." },
+  { code: "bow-ballet", name: "Bow Ballet", gender: "Trẻ em", style: "Búp bê", brand: "Velora", price: 590000, sizes: KIDS, sale: null, featured: false, collections: ["Bán chạy"], description: "Giày búp bê bóng nhẹ gắn nơ lớn, quai ngang giữ chân cho bé. Dễ phối với váy khi đi tiệc hay đi chụp ảnh." },
   { code: "mini-jump", name: "Mini Jump", gender: "Trẻ em", style: "Sneaker", brand: "Wonders", price: 690000, sizes: KIDS, sale: "Cuối mùa", featured: true, collections: ["Bán chạy"], description: "Sneaker cổ cao hoạ tiết kẻ caro cho bé, vải mềm và mũi giày bọc cao su bền. Dây buộc bản to, dễ tập xỏ và thắt." },
   { code: "kiddo-flex", name: "Kiddo Flex", gender: "Trẻ em", style: "Sneaker", brand: "Velora", price: 790000, sizes: KIDS, sale: null, featured: false, collections: ["Hàng mới về"], description: "Giày quai ngang bằng vải mềm cho bé, dễ xỏ và dễ tháo. Đế phẳng chống trượt, hợp cho những ngày đi học và đi chơi." },
 ];
@@ -86,7 +97,7 @@ const CUSTOMERS = [
 
 const SURNAMES = ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Đỗ", "Võ", "Phan"];
 const GIVEN_NAMES = ["Thanh Tùng", "Khánh Linh", "Đức Anh", "Phương Thảo", "Hải Yến", "Tuấn Kiệt", "Ngọc Hân", "Minh Khôi", "Thu Trang", "Quốc Bảo"];
-const ORDER_COUNT = 200;
+const ORDER_COUNT = 320;
 const ORDER_DAYS = 168;
 
 // Bộ số giả ngẫu nhiên cố định: mỗi lần khôi phục đều ra cùng một dữ liệu.
